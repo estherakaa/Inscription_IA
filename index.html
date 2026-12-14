@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f8fa">
+    <title>Enregistrement des groupes d’IA</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <script defer src="./js/vendor/supabase.js"></script>
+    <script type="module" src="./js/etudiant.js"></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="page-header">
+        <h1>Enregistrement des groupes d’IA</h1>
+        <ol class="progress" aria-label="Étapes de l'inscription">
+          <li data-progress="group">1 Groupe</li>
+          <li data-progress="subject">2 Sujet</li>
+          <li data-progress="confirmation">3 Confirmation</li>
+        </ol>
+      </header>
+
+      <div id="message" class="message" role="status" aria-live="polite" hidden>
+        <p id="message-text"></p>
+        <button id="retry-button" class="text-button" type="button" hidden>Réessayer</button>
+      </div>
+
+      <section id="screen-group" class="panel" aria-labelledby="group-title" hidden>
+        <div class="section-heading">
+          <h2 id="group-title">Votre groupe</h2>
+        </div>
+        <form id="group-form">
+          <fieldset class="member-fields">
+            <legend>Chef de groupe</legend>
+            <div class="field">
+              <label for="leader-name">Nom complet (nom, post-nom et prénom)</label>
+              <input id="leader-name" name="leader-name" autocomplete="name" minlength="3" maxlength="100" required>
+            </div>
+            <div class="field">
+              <label for="leader-email">Adresse email</label>
+              <input id="leader-email" name="leader-email" type="email" autocomplete="email" required>
+            </div>
+            <div class="field">
+              <label for="leader-phone">Téléphone</label>
+              <input id="leader-phone" name="leader-phone" type="tel" autocomplete="tel" inputmode="tel" required>
+            </div>
+          </fieldset>
+          <fieldset class="member-fields">
+            <legend>Deuxième membre</legend>
+            <div class="field">
+              <label for="member-two-name">Nom complet</label>
+              <input id="member-two-name" name="member-two-name" autocomplete="name" minlength="3" maxlength="100" required>
+            </div>
+            <div class="field">
+              <label for="member-two-email">Adresse email</label>
+              <input id="member-two-email" name="member-two-email" type="email" autocomplete="email" required>
+            </div>
+          </fieldset>
+          <fieldset class="member-fields">
+            <legend>Troisième membre</legend>
+            <div class="field">
+              <label for="member-three-name">Nom complet</label>
+              <input id="member-three-name" name="member-three-name" autocomplete="name" minlength="3" maxlength="100" required>
+            </div>
+            <div class="field">
+              <label for="member-three-email">Adresse email</label>
+              <input id="member-three-email" name="member-three-email" type="email" autocomplete="email" required>
+            </div>
+          </fieldset>
+          <button id="create-group-button" class="button button-primary" type="submit">Continuer</button>
+        </form>
+      </section>
+
+      <section id="screen-subjects" class="panel" aria-labelledby="subjects-title" hidden>
+        <div class="section-heading">
+          <h2 id="subjects-title">Choisissez un sujet</h2>
+          <p id="group-summary" class="group-summary"></p>
+        </div>
+        <div id="subjects-list" class="subject-list" aria-live="polite"></div>
+        <p id="subjects-empty" class="empty-state" hidden>Aucun sujet disponible pour le moment.</p>
+      </section>
+
+      <section id="screen-reservation" class="panel" aria-labelledby="reservation-title" hidden>
+        <div class="section-heading">
+          <h2 id="reservation-title">Vérifiez votre choix</h2>
+          <p>Le sujet reste disponible jusqu'à votre confirmation.</p>
+        </div>
+        <div id="temporary-summary"></div>
+        <div class="actions">
+          <button id="confirm-button" class="button button-primary" type="button">Confirmer mon choix</button>
+          <button id="change-subject-button" class="button button-secondary" type="button">Changer de sujet</button>
+        </div>
+      </section>
+
+      <section id="screen-confirmed" class="panel" aria-labelledby="confirmed-title" hidden>
+        <div class="section-heading">
+          <h2 id="confirmed-title">Inscription confirmée</h2>
+        </div>
+        <div id="confirmed-summary"></div>
+        <p class="privacy-note">Le chef de groupe doit capturer cet écran ou télécharger la synthèse avant de quitter cette page.</p>
+        <button id="download-summary-button" class="button button-primary" type="button">Télécharger la synthèse (.txt)</button>
+      </section>
+    </main>
+  </body>
+</html>

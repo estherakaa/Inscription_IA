@@ -1,0 +1,412 @@
+:root {
+  color-scheme: light;
+  --page: #ffffff;
+  --surface: #ffffff;
+  --text: #1a1d23;
+  --muted: #5b6270;
+  --accent: #1f4fd8;
+  --error: #a12121;
+  --border: #e3e6eb;
+  --focus: #1f4fd8;
+  --radius: 10px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--page);
+  font-size: 16px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  line-height: 1.5;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  min-height: 44px;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--focus) 35%, transparent);
+  outline-offset: 2px;
+}
+
+.page-shell {
+  width: min(100% - 32px, 560px);
+  margin: 0 auto;
+  padding: 48px 0 64px;
+}
+
+.page-header {
+  margin-bottom: 24px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 20px;
+  font-size: 24px;
+  line-height: 1.25;
+}
+
+.progress {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  list-style: none;
+}
+
+.progress li {
+  padding: 6px 0;
+  border-bottom: 2px solid transparent;
+}
+
+.progress li[aria-current="step"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.panel {
+  padding: 0;
+  background: var(--surface);
+}
+
+.section-heading {
+  margin-bottom: 20px;
+}
+
+.section-heading h2 {
+  margin-bottom: 6px;
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.section-heading p {
+  margin-bottom: 0;
+  color: var(--muted);
+}
+
+.member-fields {
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+
+.member-fields legend {
+  padding: 0 0 12px;
+  font-weight: 650;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.field:last-child {
+  margin-bottom: 0;
+}
+
+.field label {
+  font-size: 0.9375rem;
+  font-weight: 550;
+}
+
+.field input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #c7cbd3;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 16px;
+}
+
+.field input:focus {
+  border-color: var(--accent);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 650;
+  text-align: center;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.button:disabled,
+.text-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.button-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.button-primary:hover:not(:disabled) {
+  background: #193fac;
+}
+
+.button-secondary {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.button-secondary:hover:not(:disabled) {
+  border-color: #b5bbc6;
+  background: #f7f8fa;
+}
+
+#group-form > .button-primary {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.privacy-note {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid #f0c4c0;
+  border-radius: 8px;
+  background: #fff8f7;
+  color: var(--error);
+}
+
+.message[hidden],
+[hidden] {
+  display: none !important;
+}
+
+.message p {
+  margin: 0;
+}
+
+.text-button {
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.subject-list {
+  border-top: 1px solid var(--border);
+}
+
+.subject-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.subject-card:hover:not(:disabled) {
+  color: var(--accent);
+}
+
+.subject-card:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.subject-title {
+  display: block;
+  margin-bottom: 3px;
+  font-weight: 650;
+}
+
+.availability {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.empty-state {
+  margin: 20px 0 0;
+  color: var(--muted);
+}
+
+.group-summary {
+  font-weight: 550;
+}
+
+.summary-block {
+  margin-bottom: 20px;
+}
+
+.summary-block h3 {
+  margin-bottom: 8px;
+  font-size: 1rem;
+}
+
+.summary-block p {
+  margin-bottom: 4px;
+}
+
+.summary-label {
+  color: var(--muted);
+}
+
+.confirmed-group {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.confirmed-group-label,
+.confirmed-topic h3,
+.confirmed-members-heading {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.confirmed-group-number {
+  color: var(--accent);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.confirmed-topic {
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.confirmed-topic h3 {
+  margin-bottom: 4px;
+}
+
+.confirmed-topic p {
+  margin-bottom: 0;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.confirmed-members-heading {
+  margin: 20px 0 0;
+}
+
+.confirmed-members {
+  margin: 8px 0 20px;
+  padding-left: 1.5rem;
+}
+
+.confirmed-members li {
+  padding: 4px 0 4px 4px;
+  overflow-wrap: anywhere;
+}
+
+.confirmed-members .group-leader::marker {
+  color: #b42318;
+  font-weight: 700;
+}
+
+.leader-label {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+#download-summary-button {
+  margin-top: 16px;
+}
+
+.actions {
+  display: grid;
+  gap: 10px;
+}
+
+@media (max-width: 480px) {
+  .page-shell {
+    width: min(100% - 24px, 560px);
+    padding-top: 24px;
+  }
+
+  .panel {
+    padding: 0;
+  }
+
+  .progress {
+    gap: 6px;
+    font-size: 0.8125rem;
+  }
+
+  .progress li {
+    padding: 6px 0;
+  }
+
+  .actions .button {
+    width: 100%;
+  }
+
+  #download-summary-button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

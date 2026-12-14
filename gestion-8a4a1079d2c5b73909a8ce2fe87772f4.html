@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#ffffff">
+    <title>Gestion des groupes d’IA</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="./css/admin.css">
+    <script defer src="./js/vendor/supabase.js"></script>
+    <script type="module" src="./js/admin.js"></script>
+  </head>
+  <body>
+    <main class="page-shell admin-page">
+      <header class="admin-header">
+        <h1>Gestion des groupes d’IA</h1>
+        <button id="logout-button" class="text-button" type="button" hidden>Se déconnecter</button>
+      </header>
+
+      <div id="admin-message" class="message" role="status" aria-live="polite" hidden>
+        <p id="admin-message-text"></p>
+      </div>
+
+      <section id="login-screen" aria-labelledby="login-title" hidden>
+        <h2 id="login-title">Connexion</h2>
+        <form id="login-form" class="admin-form">
+          <div class="field">
+            <label for="login-username">Nom d’utilisateur</label>
+            <input id="login-username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="40" pattern="[A-Za-z0-9_\- ]{3,40}" required>
+          </div>
+          <div class="field">
+            <label for="login-password">Mot de passe</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <button class="button button-primary" type="submit">Se connecter</button>
+        </form>
+      </section>
+
+      <section id="activation-screen" aria-labelledby="activation-title" hidden>
+        <h2 id="activation-title">Définir votre mot de passe</h2>
+        <form id="activation-form" class="admin-form">
+          <div class="field" id="activation-current-field">
+            <label for="activation-current">Mot de passe actuel</label>
+            <input id="activation-current" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="field">
+            <label for="activation-password">Nouveau mot de passe (12 caractères minimum)</label>
+            <input id="activation-password" type="password" autocomplete="new-password" minlength="12" required>
+          </div>
+          <div class="field">
+            <label for="activation-confirm">Confirmer le nouveau mot de passe</label>
+            <input id="activation-confirm" type="password" autocomplete="new-password" minlength="12" required>
+          </div>
+          <button class="button button-primary" type="submit">Enregistrer</button>
+        </form>
+      </section>
+
+      <section id="dashboard" aria-labelledby="dashboard-title" hidden>
+        <h2 id="dashboard-title" class="visually-hidden">Tableau de bord</h2>
+        <p id="admin-counts" class="admin-counts"></p>
+        <div class="admin-toolbar">
+          <button id="refresh-button" class="button button-secondary" type="button">Actualiser</button>
+          <button id="export-groups-button" class="button button-secondary" type="button">Exporter les groupes</button>
+          <button id="export-students-button" class="button button-secondary" type="button">Exporter les étudiants</button>
+        </div>
+        <nav class="admin-tabs" aria-label="Gestion">
+          <button id="groups-tab" class="text-button" type="button" aria-pressed="true">Groupes</button>
+          <button id="subjects-tab" class="text-button" type="button" aria-pressed="false">Sujets</button>
+          <button id="developer-tab" class="text-button" type="button" aria-pressed="false" hidden>Développeur</button>
+        </nav>
+
+        <section id="developer-panel" aria-labelledby="developer-title" hidden>
+          <h2 id="developer-title">Vue développeur</h2>
+          <p>Dernière lecture des données : <span id="developer-database">Vérification…</span></p>
+          <p>Temps réel : <span id="developer-realtime">Connexion…</span></p>
+          <p>Pages étudiantes connectées : <span id="developer-visitors">Indisponible</span></p>
+          <p class="admin-hint">Estimation : chaque onglet compte séparément et apparaît après quelques secondes.</p>
+          <h3>Erreurs de cette session</h3>
+          <p id="developer-errors-empty" class="admin-hint">Aucune erreur enregistrée.</p>
+          <ul id="developer-errors"></ul>
+        </section>
+
+        <section id="groups-panel" aria-labelledby="groups-title">
+          <h2 id="groups-title">Groupes</h2>
+          <div class="admin-filters">
+            <div class="field">
+              <label for="group-search">Rechercher par nom, email ou sujet</label>
+              <input id="group-search" type="search" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="group-status">Statut</label>
+              <select id="group-status">
+                <option value="all">Tous</option>
+                <option value="confirme">Confirmé</option>
+                <option value="sans_sujet">Sans sujet</option>
+                <option value="incomplet">Incomplet</option>
+                <option value="temporaire">Temporaire</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="group-sort">Trier par</label>
+              <select id="group-sort">
+                <option value="numero">Numéro croissant</option>
+                <option value="numero-desc">Numéro décroissant</option>
+                <option value="nom">Nom du chef</option>
+                <option value="sujet">Sujet</option>
+              </select>
+            </div>
+          </div>
+          <details class="admin-create">
+            <summary>Nouveau groupe</summary>
+            <form id="create-group-form" class="admin-form">
+              <fieldset>
+                <legend>Chef de groupe</legend>
+                <div class="field"><label for="new-leader-name">Nom complet</label><input id="new-leader-name" name="leader-name" minlength="3" maxlength="100" required></div>
+                <div class="field"><label for="new-leader-email">Adresse email</label><input id="new-leader-email" name="leader-email" type="email" required></div>
+                <div class="field"><label for="new-leader-phone">Téléphone</label><input id="new-leader-phone" name="leader-phone" type="tel" inputmode="tel" required></div>
+              </fieldset>
+              <fieldset>
+                <legend>Deuxième membre</legend>
+                <div class="field"><label for="new-member-two-name">Nom complet</label><input id="new-member-two-name" name="member-two-name" minlength="3" maxlength="100"></div>
+                <div class="field"><label for="new-member-two-email">Adresse email</label><input id="new-member-two-email" name="member-two-email" type="email"></div>
+              </fieldset>
+              <fieldset>
+                <legend>Troisième membre</legend>
+                <div class="field"><label for="new-member-three-name">Nom complet</label><input id="new-member-three-name" name="member-three-name" minlength="3" maxlength="100"></div>
+                <div class="field"><label for="new-member-three-email">Adresse email</label><input id="new-member-three-email" name="member-three-email" type="email"></div>
+              </fieldset>
+              <div class="field">
+                <label for="new-group-subject">Sujet (facultatif, groupe complet uniquement)</label>
+                <select id="new-group-subject" name="subject"></select>
+              </div>
+              <button class="button button-primary" type="submit">Créer le groupe</button>
+            </form>
+          </details>
+          <div id="groups-list" class="admin-list"></div>
+          <p id="groups-empty" class="empty-state" hidden>Aucun groupe trouvé.</p>
+        </section>
+
+        <section id="subjects-panel" aria-labelledby="subjects-title" hidden>
+          <h2 id="subjects-title">Sujets</h2>
+          <form id="create-subject-form" class="admin-form compact-form">
+            <div class="field">
+              <label for="new-subject-title">Ajouter un sujet</label>
+              <input id="new-subject-title" name="title" minlength="3" maxlength="200" required>
+            </div>
+            <button class="button button-primary" type="submit">Ajouter</button>
+          </form>
+          <div class="field">
+            <label for="subject-search">Rechercher un sujet</label>
+            <input id="subject-search" type="search" autocomplete="off">
+          </div>
+          <div id="subjects-admin-list" class="admin-list"></div>
+          <p id="subjects-admin-empty" class="empty-state" hidden>Aucun sujet trouvé.</p>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>
