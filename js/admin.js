@@ -10,6 +10,11 @@ const messageBox = $('#admin-message');
 const messageText = $('#admin-message-text');
 const groupsList = $('#groups-list');
 const subjectsList = $('#subjects-admin-list');
+const editor = $('#group-editor');
+const editorBody = $('#group-editor-body');
+const editorTitle = $('#group-editor-title');
+const editorFeedback = $('#group-editor-feedback');
+const editorFeedbackText = $('#group-editor-feedback-text');
 
 let authorized = false;
 let authGeneration = 0;
@@ -18,6 +23,8 @@ let data = { groups: [], subjects: [] };
 let developer = false;
 let presenceChannels = [];
 let initialActivation = false;
+let editingGroupId = null;
+const expandedGroupIds = new Set();
 
 const errors = {
   ACCES_REFUSE: 'Accès réservé aux administrateurs.',
@@ -41,9 +48,11 @@ const errors = {
 };
 
 function showMessage(text, success = false) {
-  messageText.textContent = text;
-  messageBox.hidden = !text;
-  messageBox.classList.toggle('success', success);
+  for (const [box, textElement] of [[messageBox, messageText], [editorFeedback, editorFeedbackText]]) {
+    textElement.textContent = text;
+    box.hidden = !text;
+    box.classList.toggle('success', success);
+  }
   if (text && !success && developer) recordDeveloperError(text);
   if (text && !success) messageBox.scrollIntoView({ block: 'nearest' });
 }
@@ -177,6 +186,8 @@ function confirmButton(label, confirmLabel, operation) {
 
 function showLogin() {
   stopDeveloperView();
+  closeEditor();
+  expandedGroupIds.clear();
   authorized = false;
   authGeneration += 1;
   data = { groups: [], subjects: [] };
@@ -431,13 +442,115 @@ function renderMember(group, member) {
   return section;
 }
 
-function renderGroup(group) {
-  const members = group.membres.map((member) => member.nom_complet).join(', ') || 'Aucun membre';
-  const subject = group.reservation?.sujet_titre || 'Sans sujet';
-  const { details, body } = makeDetails(`${groupName(group)} · ${members} · ${subject} · ${group.statut_label}`);
-  body.append(element('p', `Sujet : ${subject} · Statut : ${group.statut_label}`, 'admin-meta'));
-  for (const member of group.membres) body.append(renderMember(group, member));
+function formatDate(value) {
+  return new Date(value).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
+}
 
+function renderMemberCard(member) {
+  const item = element('li', undefined, 'member-card');
+  const header = element('div', undefined, 'member-card-header');
+  header.append(
+    element('strong', member.nom_complet),
+    element('span', member.role === 'chef' ? 'Chef' : `Membre ${member.rang}`, member.role === 'chef' ? 'role-badge is-leader' : 'role-badge'),
+  );
+  item.append(header, element('p', member.email, 'member-detail'));
+  if (member.role === 'chef' && member.telephone) item.append(element('p', `Tél. ${member.telephone}`, 'member-detail'));
+  return item;
+}
+
+function renderGroup(group) {
+  const details = element('details', undefined, 'group-card');
+  details.open = expandedGroupIds.has(group.id);
+  details.addEventListener('toggle', () => {
+    if (details.open) expandedGroupIds.add(group.id);
+    else expandedGroupIds.delete(group.id);
+  });
+
+  const summary = element('summary', undefined, 'group-card-summary');
+  summary.append(
+    element('span', groupName(group), 'group-number'),
+    element('span', group.reservation?.sujet_titre || 'Sans sujet', group.reservation ? 'group-topic' : 'group-topic is-empty'),
+    element('span', group.statut_label, `status-badge status-${group.statut}`),
+  );
+  details.append(summary);
+
+  const body = element('div', undefined, 'group-card-body');
+  body.append(element('p', `Enregistré le ${formatDate(group.created_at)}`, 'admin-meta'));
+  const members = element('ul', undefined, 'member-cards');
+  if (group.membres.length) members.append(...group.membres.map(renderMemberCard));
+  else members.append(element('li', 'Aucun membre', 'admin-hint'));
+  body.append(members);
+
+  const footer = element('div', undefined, 'group-card-footer');
+  const edit = makeButton('Modifier', 'button button-secondary group-edit-button');
+  edit.addEventListener('click', () => openEditor(group.id));
+  footer.append(edit);
+  body.append(footer);
+  details.append(body);
+  return details;
+}
+
+function openEditor(groupId) {
+  editingGroupId = groupId;
+  fillEditor();
+  if (editingGroupId && !editor.open) editor.showModal();
+}
+
+function fillEditor() {
+  const group = data.groups.find((item) => item.id === editingGroupId);
+  if (!group) {
+    closeEditor();
+    return;
+  }
+  editorTitle.textContent = groupName(group);
+  editorBody.replaceChildren(...renderEditor(group));
+}
+
+function closeEditor() {
+  if (editor.open) editor.close();
+}
+
+editor.addEventListener('close', () => {
+  editingGroupId = null;
+  editorBody.replaceChildren();
+});
+$('#group-editor-close').addEventListener('click', closeEditor);
+
+function renderEditor(group) {
+  const subjectSection = element('section', undefined, 'editor-section');
+  subjectSection.append(element('h3', 'Sujet'));
+  subjectSection.append(element('p', group.reservation?.sujet_titre || 'Aucun sujet attribué.', group.reservation ? 'editor-current' : 'admin-hint'));
+  if (group.membres.length < 3) {
+    subjectSection.append(element('p', 'Le groupe doit avoir trois membres pour recevoir un sujet.', 'admin-hint'));
+  } else if (availableSubjects().length) {
+    const { details, form } = subform(group.reservation ? 'Changer le sujet' : 'Attribuer un sujet');
+    addSelect(form, 'Sujet disponible', 'subject', subjectOptions(), 'Choisir un sujet');
+    const assign = makeButton('Attribuer', 'button button-secondary', 'submit');
+    form.append(assign);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const values = new FormData(form);
+      void runOperation(assign, () => callRpc('admin_attribuer', {
+        p_groupe_id: group.id, p_sujet_id: values.get('subject'),
+      }));
+    });
+    subjectSection.append(details);
+  } else if (!group.reservation) {
+    subjectSection.append(element('p', 'Aucun sujet disponible.', 'admin-hint'));
+  }
+  if (group.reservation) {
+    const actions = element('div', undefined, 'admin-actions');
+    actions.append(confirmButton('Libérer le sujet', 'Confirmer la libération', () => callRpc('admin_liberer', { p_groupe_id: group.id })));
+    subjectSection.append(actions);
+  }
+
+  const membersSection = element('section', undefined, 'editor-section');
+  membersSection.append(element('h3', 'Membres'));
+  for (const member of group.membres) {
+    const { details, body } = makeDetails(`${member.nom_complet} · ${member.role === 'chef' ? 'Chef' : `Membre ${member.rang}`}`);
+    body.append(renderMember(group, member));
+    membersSection.append(details);
+  }
   if (group.membres.length < 3) {
     const { details: addDetails, form } = subform('Ajouter un membre');
     addField(form, 'Nom complet', 'name', '', { required: true, minLength: 3, maxLength: 100 });
@@ -451,31 +564,17 @@ function renderGroup(group) {
         p_groupe_id: group.id, p_nom: values.get('name'), p_email: values.get('email'),
       }));
     });
-    body.append(addDetails);
+    membersSection.append(addDetails);
   }
 
-  if (group.membres.length === 3 && availableSubjects().length) {
-    const { details: assignDetails, form } = subform(group.reservation ? 'Changer le sujet' : 'Attribuer un sujet');
-    addSelect(form, 'Sujet disponible', 'subject', subjectOptions(), 'Choisir un sujet');
-    const assign = makeButton('Attribuer', 'button button-secondary', 'submit');
-    form.append(assign);
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const values = new FormData(form);
-      void runOperation(assign, () => callRpc('admin_attribuer', {
-        p_groupe_id: group.id, p_sujet_id: values.get('subject'),
-      }));
-    });
-    body.append(assignDetails);
-  }
+  const dangerSection = element('section', undefined, 'editor-section');
+  dangerSection.append(element('h3', 'Dissolution'));
+  dangerSection.append(element('p', 'Le groupe et ses membres sont supprimés, et le sujet est libéré.', 'admin-hint'));
+  const dissolve = element('div', undefined, 'admin-actions');
+  dissolve.append(confirmButton('Dissoudre le groupe', 'Confirmer la dissolution', () => callRpc('admin_dissoudre_groupe', { p_groupe_id: group.id })));
+  dangerSection.append(dissolve);
 
-  const actions = element('div', undefined, 'admin-actions');
-  if (group.reservation) {
-    actions.append(confirmButton('Libérer le sujet', 'Confirmer la libération', () => callRpc('admin_liberer', { p_groupe_id: group.id })));
-  }
-  actions.append(confirmButton('Dissoudre le groupe', 'Confirmer la dissolution', () => callRpc('admin_dissoudre_groupe', { p_groupe_id: group.id })));
-  body.append(actions);
-  return details;
+  return [subjectSection, membersSection, dangerSection];
 }
 
 function renderGroups() {
@@ -543,6 +642,7 @@ function renderDashboard() {
   if (subjectOptions().some((option) => option.value === selected)) select.value = selected;
   renderGroups();
   renderSubjects();
+  if (editingGroupId) fillEditor();
 }
 
 $('#login-form').addEventListener('submit', async (event) => {

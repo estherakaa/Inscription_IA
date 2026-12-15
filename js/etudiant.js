@@ -184,10 +184,11 @@ function renderSubjectLists() {
 
 function renderMemberList(container, members) {
   const list = document.createElement('ul');
+  list.className = 'member-list';
   for (const member of members) {
     const item = document.createElement('li');
-    const role = member.role === 'chef' ? 'Chef de groupe' : 'Membre';
-    item.textContent = `${role} : ${member.nom}`;
+    addText(item, 'span', 'member-name', member.nom);
+    if (member.role === 'chef') addText(item, 'span', 'role-badge is-leader', 'Chef');
     list.append(item);
   }
   container.append(list);
@@ -227,13 +228,7 @@ function renderConfirmedSummary() {
   container.append(topicBlock);
 
   addText(container, 'h3', 'confirmed-members-heading', 'Membres du groupe');
-  const list = document.createElement('ol');
-  list.className = 'confirmed-members';
-  for (const member of group.membres) {
-    const item = addText(list, 'li', member.role === 'chef' ? 'group-leader' : '', member.nom);
-    if (member.role === 'chef') addText(item, 'span', 'leader-label', ' (chef)');
-  }
-  container.append(list);
+  renderMemberList(container, group.membres);
 }
 
 function routeFromGroup({ updateHistory = true } = {}) {

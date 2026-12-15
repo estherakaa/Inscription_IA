@@ -103,7 +103,7 @@
           <h2 id="groups-title">Groupes</h2>
           <div class="admin-filters">
             <div class="field">
-              <label for="group-search">Rechercher par nom, email ou sujet</label>
+              <label for="group-search">Rechercher un groupe, un sujet, un nom ou un email</label>
               <input id="group-search" type="search" autocomplete="off">
             </div>
             <div class="field">
@@ -173,6 +173,17 @@
           <p id="subjects-admin-empty" class="empty-state" hidden>Aucun sujet trouvé.</p>
         </section>
       </section>
+
+      <dialog id="group-editor" class="group-editor" aria-labelledby="group-editor-title">
+        <header class="group-editor-header">
+          <h2 id="group-editor-title">Modifier le groupe</h2>
+          <button id="group-editor-close" class="text-button" type="button">Fermer</button>
+        </header>
+        <div id="group-editor-feedback" class="message" role="status" aria-live="polite" hidden>
+          <p id="group-editor-feedback-text"></p>
+        </div>
+        <div id="group-editor-body"></div>
+      </dialog>
     </main>
   </body>
 </html>
