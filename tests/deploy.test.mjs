@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-test('deployment contains only site files and refuses to overwrite an existing output', (t) => {
+test('deployment contains only site files and replaces a stale output from a cached build', (t) => {
   const directory = mkdtempSync(join(tmpdir(), 'ia-deploy-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const script = fileURLToPath(new URL('../scripts/prepare-deploy.mjs', import.meta.url));
@@ -40,9 +40,15 @@ test('deployment contains only site files and refuses to overwrite an existing o
     readFileSync(new URL('../js/vendor/supabase.js', import.meta.url)),
   );
 
-  const sentinel = join(output, 'existing.txt');
-  writeFileSync(sentinel, 'do not overwrite');
+  const stale = join(output, 'existing.txt');
+  writeFileSync(stale, 'stale build output');
   const retry = spawnSync(process.execPath, [script], { cwd: directory });
-  assert.notEqual(retry.status, 0);
-  assert.equal(readFileSync(sentinel, 'utf8'), 'do not overwrite');
+  assert.equal(retry.status, 0, retry.stderr?.toString());
+  assert.equal(readdirSync(output).includes('existing.txt'), false);
+  assert.deepEqual(readdirSync(output).sort(), [
+    'css',
+    'gestion-8a4a1079d2c5b73909a8ce2fe87772f4.html',
+    'index.html',
+    'js',
+  ]);
 });

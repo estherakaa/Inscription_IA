@@ -1,10 +1,11 @@
-import { cpSync, mkdirSync } from 'node:fs';
+import { cpSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const source = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const output = resolve('dist');
 
+rmSync(output, { recursive: true, force: true });
 mkdirSync(output);
 for (const name of [
   'index.html',
