@@ -1,5 +1,6 @@
 import { supabase, PRESENCE_SHARDS, presenceChannelName } from './supabase.js';
 import { downloadCsv, formatGroupNumber, groupsCsv, studentsCsv } from './export.js';
+import { changePassword } from './password.js';
 
 const $ = (selector) => document.querySelector(selector);
 const loginScreen = $('#login-screen');
@@ -189,6 +190,8 @@ function showLogin() {
   $('#create-group-form').reset();
   $('#create-group-form').closest('details').open = false;
   $('#create-subject-form').reset();
+  $('#password-form').reset();
+  $('#password-details').open = false;
   $('#new-group-subject').replaceChildren();
   $('#groups-tab').setAttribute('aria-pressed', 'true');
   $('#subjects-tab').setAttribute('aria-pressed', 'false');
@@ -625,6 +628,23 @@ $('#logout-button').addEventListener('click', async () => {
   }
   showLogin();
   showMessage('');
+});
+
+$('#password-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = form.querySelector('button[type="submit"]');
+  void runOperation(button, async () => {
+    const values = new FormData(form);
+    const current = String(values.get('current-password'));
+    const password = String(values.get('new-password'));
+    if (password !== values.get('confirm-password')) {
+      throw new Error('Les nouveaux mots de passe ne correspondent pas.');
+    }
+    await changePassword(supabase, current, password);
+    form.reset();
+    $('#password-details').open = false;
+  }, { refresh: false, success: 'Mot de passe modifié.' });
 });
 
 $('#refresh-button').addEventListener('click', (event) => {

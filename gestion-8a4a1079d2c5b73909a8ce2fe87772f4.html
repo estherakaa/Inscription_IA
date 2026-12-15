@@ -64,6 +64,24 @@
           <button id="export-groups-button" class="button button-secondary" type="button">Exporter les groupes</button>
           <button id="export-students-button" class="button button-secondary" type="button">Exporter les étudiants</button>
         </div>
+        <details id="password-details" class="admin-create">
+          <summary>Changer mon mot de passe</summary>
+          <form id="password-form" class="admin-form">
+            <div class="field">
+              <label for="current-password">Mot de passe actuel</label>
+              <input id="current-password" name="current-password" type="password" autocomplete="current-password" required>
+            </div>
+            <div class="field">
+              <label for="new-password">Nouveau mot de passe (12 caractères minimum)</label>
+              <input id="new-password" name="new-password" type="password" autocomplete="new-password" minlength="12" required>
+            </div>
+            <div class="field">
+              <label for="confirm-password">Confirmer le nouveau mot de passe</label>
+              <input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" minlength="12" required>
+            </div>
+            <button class="button button-primary" type="submit">Enregistrer</button>
+          </form>
+        </details>
         <nav class="admin-tabs" aria-label="Gestion">
           <button id="groups-tab" class="text-button" type="button" aria-pressed="true">Groupes</button>
           <button id="subjects-tab" class="text-button" type="button" aria-pressed="false">Sujets</button>

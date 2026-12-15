@@ -21,7 +21,7 @@ Application de réservation destinée à des groupes d’étudiants, avec Supaba
      ('UUID_DU_DEVELOPPEUR', 'Phriphrii', 'developpeur', true);
    ```
 
-   La base n'autorise qu'un compte par rôle. Après la mise en ligne, générez pour chaque compte un lien magique Supabase à usage unique et transmettez-le à son propriétaire par un canal privé. Le jeton `hashed_token` du lien doit être placé dans le fragment `#activation=JETON` de l'URL de la page d'administration ; il ne doit jamais être publié ni communiqué à un tiers. Ces liens expirent : générez-les juste avant utilisation. Chacun définit ensuite un mot de passe personnel d'au moins 12 caractères (72 octets maximum) ; l'accès administratif reste bloqué tant que le mot de passe n'est pas activé. Ce dispositif vérifie les hachages bcrypt de Supabase ; il refuse les autres formats. Les deux rôles peuvent gérer les groupes et sujets ; seul le développeur voit l'onglet technique.
+   La base n'autorise qu'un compte par rôle. Après la mise en ligne, configurez les deux mots de passe comme indiqué dans la section Espace professeur. L'accès administratif reste bloqué tant que le mot de passe n'est pas activé. Ce dispositif vérifie les hachages bcrypt de Supabase ; il refuse les autres formats. Les deux rôles peuvent gérer les groupes et sujets ; seul le développeur voit l'onglet technique.
 7. Configurez l’URL Supabase et la clé publique dans `js/config.js`. N’ajoutez jamais de clé `service_role` au frontend.
 
 `pg_cron` peut ne pas être disponible selon l’offre ou la région Supabase. Si le job toutes les 15 secondes n’est pas accepté par la version installée, remplacez son calendrier par `* * * * *` dans `supabase/04_cron.sql`. L’expiration paresseuse par RPC reste nécessaire et indépendante du cron.
@@ -44,11 +44,15 @@ L'abonnement aux changements de sujets ne fonctionne que pendant une session d'i
 
 Les sujets sont affichés par titre uniquement, sans description. La colonne `description` existante reste en base pour compatibilité, mais ne fait pas partie de l'interface. La liste initiale comprend les 150 sujets du PDF fourni.
 
-Pour tester localement, servez la racine du dossier avec un serveur HTTP statique (les modules ES ne fonctionnent pas directement depuis une URL `file://`). Le site n’a pas d’étape de build.
+Pour tester localement, servez la racine du dossier avec un serveur HTTP statique (les modules ES ne fonctionnent pas directement depuis une URL `file://`). Cette utilisation ne nécessite pas de build.
 
 ## Espace professeur
 
-Ouvrez le lien d'administration communiqué au professeur et connectez-vous avec le nom d'utilisateur et le mot de passe du compte autorisé. Ce lien difficile à deviner ne remplace pas l'authentification. Supabase Auth utilise en interne l'adresse technique décrite ci-dessus, invisible sur le formulaire. Chaque compte est activé avec son lien personnel ; ne transmettez aucun mot de passe dans le code ou dans une conversation. Comme cette adresse n'est pas une boîte mail, une réinitialisation nécessite un lien personnel généré par un administrateur Supabase.
+Ouvrez le lien d'administration communiqué au professeur et connectez-vous avec le nom d'utilisateur et le mot de passe du compte autorisé. Ce lien difficile à deviner ne remplace pas l'authentification. Supabase Auth utilise en interne l'adresse technique décrite ci-dessus, invisible sur le formulaire.
+
+Pour la première configuration après la mise en ligne, exécutez `npm run config-admin` sur l'ordinateur du responsable, où la commande Supabase est déjà installée et connectée avec les droits sur le projet. La commande affiche un lien temporaire pour chaque compte qui n'est pas encore activé ; elle ne demande ni ne montre de clé. Ouvrez chaque lien rapidement et définissez les deux mots de passe dans la page. Les liens ne doivent pas être partagés ni copiés dans une conversation. Transmettez le mot de passe initial du professeur par un canal privé.
+
+Chaque administrateur peut ensuite changer son propre mot de passe dans l'espace de gestion, en fournissant le mot de passe actuel. Les mots de passe doivent contenir au moins 12 caractères et 72 octets maximum. Comme l'adresse technique n'est pas une boîte mail, une réinitialisation après perte nécessite l'intervention d'un administrateur du projet.
 
 L'espace permet de rechercher et trier les groupes, modifier les membres, les déplacer, désigner un chef, attribuer ou libérer un sujet et dissoudre un groupe. Les sujets peuvent être ajoutés, modifiés ou supprimés lorsqu'ils ne sont pas attribués. Les suppressions et libérations demandent une confirmation dans la page.
 
@@ -60,7 +64,9 @@ L'offre Supabase Free limite notamment les connexions Realtime et le débit des 
 
 ## Déploiement
 
-Le site est statique et peut être déployé sur Vercel ou Netlify sans étape de build. Préparez un dossier de publication contenant uniquement `index.html`, la page d'administration, `css/` et `js/` ; ne publiez pas le PDF, les instructions internes, les scripts SQL ni les tests. Configurez l'hébergement pour servir ce dossier et vérifiez que les autres fichiers ne sont pas accessibles publiquement.
+Le site est statique. Sur Netlify, `netlify.toml` exécute `npm run build` et publie le dossier `dist/`, qui contient uniquement `index.html`, la page d'administration, `css/` et `js/`. Les scripts SQL, tests et documents internes ne doivent pas être publiés. Après le déploiement, vérifiez que ces fichiers ne sont pas accessibles publiquement.
+
+Pour préparer ce dossier localement, exécutez `npm run build` depuis la racine du projet. La commande refuse d'écraser un dossier `dist/` existant : vérifiez son contenu avant de le supprimer si vous souhaitez reconstruire le site. Pour un autre hébergeur, publiez ce même dossier.
 
 ## Scripts de base
 

@@ -2,6 +2,10 @@
   "name": "enregistrement-groupes-ia",
   "private": true,
   "type": "module",
+  "scripts": {
+    "build": "node scripts/prepare-deploy.mjs",
+    "config-admin": "node scripts/configurer-admin.mjs"
+  },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0"
   }
