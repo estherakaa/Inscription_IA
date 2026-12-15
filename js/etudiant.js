@@ -5,7 +5,6 @@ const REALTIME_ERROR = 'La mise à jour en direct est indisponible. Vérifiez vo
 const screens = {
   group: document.querySelector('#screen-group'),
   subjects: document.querySelector('#screen-subjects'),
-  reservation: document.querySelector('#screen-reservation'),
   confirmed: document.querySelector('#screen-confirmed'),
 };
 const messageBox = document.querySelector('#message');
@@ -17,7 +16,6 @@ const subjectsList = document.querySelector('#subjects-list');
 let session = null;
 let group = null;
 let subjects = [];
-let selectedSubject = null;
 let busy = false;
 let refreshInFlight = null;
 let realtimeRetry = null;
@@ -108,7 +106,6 @@ function clearSession() {
   localStorage.removeItem(SESSION_KEY);
   session = null;
   group = null;
-  selectedSubject = null;
 }
 
 function readSession() {
@@ -150,14 +147,14 @@ function makeSubjectCard(subject, onChoose) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'subject-card';
-  button.addEventListener('click', () => onChoose(subject, button));
 
   const details = document.createElement('span');
   const title = addText(details, 'span', 'subject-title', subject.titre);
   title.setAttribute('aria-hidden', 'true');
   button.append(details);
-  addText(button, 'span', 'availability', 'Disponible');
-  button.setAttribute('aria-label', `Choisir ${subject.titre}`);
+  const label = addText(button, 'span', 'availability', 'Confirmer ce sujet');
+  button.addEventListener('click', () => onChoose(subject, button, label));
+  button.setAttribute('aria-label', `Confirmer le sujet ${subject.titre}`);
   return button;
 }
 
@@ -194,23 +191,6 @@ function renderMemberList(container, members) {
   container.append(list);
 }
 
-function renderReservationSummary() {
-  const container = document.querySelector('#temporary-summary');
-  container.replaceChildren();
-
-  const groupBlock = document.createElement('div');
-  groupBlock.className = 'summary-block';
-  addText(groupBlock, 'h3', '', `Groupe ${formatGroupNumber(group.numero)}`);
-  renderMemberList(groupBlock, group.membres);
-  container.append(groupBlock);
-
-  const topicBlock = document.createElement('div');
-  topicBlock.className = 'summary-block';
-  addText(topicBlock, 'p', 'summary-label', 'Sujet choisi');
-  addText(topicBlock, 'p', '', selectedSubject.titre);
-  container.append(topicBlock);
-}
-
 function renderConfirmedSummary() {
   const container = document.querySelector('#confirmed-summary');
   container.replaceChildren();
@@ -233,15 +213,11 @@ function renderConfirmedSummary() {
 
 function routeFromGroup({ updateHistory = true } = {}) {
   if (group?.reservation?.statut === 'confirme') {
-    selectedSubject = null;
     renderConfirmedSummary();
     localStorage.removeItem(SESSION_KEY);
     session = null;
     stopSubjectSubscription();
     setScreen('confirmed', { updateHistory });
-  } else if (selectedSubject) {
-    renderReservationSummary();
-    setScreen('reservation', { updateHistory });
   } else {
     setScreen('subjects', { updateHistory });
   }
@@ -269,14 +245,8 @@ async function refreshGroup({ updateHistory = true } = {}) {
     await loadSubjects();
     if (session !== activeSession) return;
     renderSubjectLists();
-    if (selectedSubject && !subjects.some((subject) => subject.id === selectedSubject.id)) {
-      selectedSubject = null;
-      routeFromGroup({ updateHistory });
-      showMessage(errorMessages.SUJET_INDISPONIBLE);
-    } else {
-      routeFromGroup({ updateHistory });
-      showMessage('');
-    }
+    routeFromGroup({ updateHistory });
+    showMessage('');
   } catch (error) {
     if (session !== activeSession) return;
     if (getErrorCode(error) === 'ACCES_REFUSE') {
@@ -300,12 +270,12 @@ async function restoreFromServer({ updateHistory = false } = {}) {
   await refreshGroup({ updateHistory });
 }
 
-async function runAction(button, loadingText, action) {
+async function runAction(button, loadingText, action, label = button) {
   if (busy) return;
   busy = true;
-  const previousText = button.textContent;
+  const previousText = label.textContent;
   button.disabled = true;
-  button.textContent = loadingText;
+  label.textContent = loadingText;
   showMessage('');
   try {
     await action();
@@ -318,16 +288,27 @@ async function runAction(button, loadingText, action) {
     }
   } finally {
     button.disabled = false;
-    button.textContent = previousText;
+    label.textContent = previousText;
     busy = false;
   }
 }
 
-function chooseSubject(subject) {
-  if (busy) return;
-  selectedSubject = subject;
-  showMessage('');
-  routeFromGroup();
+function chooseSubject(subject, button, label) {
+  void runAction(button, 'Confirmation…', async () => {
+    try {
+      await callRpc('confirmer_sujet', {
+        p_code: session.code,
+        p_jeton: session.jeton,
+        p_sujet_id: subject.id,
+      });
+    } catch (error) {
+      if (['SUJET_INDISPONIBLE', 'SUJET_INTROUVABLE'].includes(getErrorCode(error))) {
+        await refreshGroup();
+      }
+      throw error;
+    }
+    await refreshGroup();
+  }, label);
 }
 
 groupForm.addEventListener('submit', async (event) => {
@@ -351,32 +332,6 @@ groupForm.addEventListener('submit', async (event) => {
     groupForm.reset();
     await refreshGroup();
   });
-});
-
-document.querySelector('#confirm-button').addEventListener('click', (event) => {
-  void runAction(event.currentTarget, 'Confirmation…', async () => {
-    try {
-      await callRpc('confirmer_sujet', {
-        p_code: session.code,
-        p_jeton: session.jeton,
-        p_sujet_id: selectedSubject.id,
-      });
-    } catch (error) {
-      if (['SUJET_INDISPONIBLE', 'SUJET_INTROUVABLE'].includes(getErrorCode(error))) {
-        selectedSubject = null;
-        await refreshGroup();
-      }
-      throw error;
-    }
-    selectedSubject = null;
-    await refreshGroup();
-  });
-});
-
-document.querySelector('#change-subject-button').addEventListener('click', () => {
-  selectedSubject = null;
-  showMessage('');
-  routeFromGroup();
 });
 
 document.querySelector('#download-summary-button').addEventListener('click', () => {
@@ -426,11 +381,6 @@ function subscribeToSubjects() {
       }
       renderSubjectLists();
 
-      if (!busy && selectedSubject?.id === subject.id && subject.etat !== 'disponible') {
-        selectedSubject = null;
-        routeFromGroup({ updateHistory: false });
-        showMessage(errorMessages.SUJET_INDISPONIBLE);
-      }
       if (!busy && group?.reservation?.sujet_id === subject.id) {
         void refreshGroup({ updateHistory: false });
       }

@@ -36,7 +36,9 @@ L’identifiant interne du groupe reste utilisé avec le jeton pour authentifier
 
 L’espace étudiant est disponible dans `index.html`. Les paramètres publics du projet sont renseignés dans `js/config.js` ; la clé `anon` est destinée à être publiée dans le navigateur et ne doit jamais être remplacée par une clé `service_role`. Le client Supabase 2.120.0 est fourni localement dans `js/vendor/`, avec les licences de ses dépendances. La version est verrouillée dans `package-lock.json`. Surveillez les mises à jour de sécurité et testez-les avant de remplacer la distribution locale et ses licences ; l'application n'a plus besoin de jsDelivr.
 
-Un sujet reste libre pendant que les groupes le consultent. Le premier groupe qui confirme l'obtient ; les autres doivent choisir un autre sujet. Il n'y a pas de compte à rebours. La liste est synchronisée en direct ; en cas de perte de connexion, elle est rechargée à la reconnexion.
+Un clic sur un sujet disponible confirme immédiatement le choix. Le premier groupe qui confirme l'obtient ; les autres doivent choisir un autre sujet. Il n'y a pas de compte à rebours. La liste est synchronisée en direct ; en cas de perte de connexion, elle est rechargée à la reconnexion.
+
+Dans l'ancien parcours, le choix affiché avant confirmation n'était conservé que dans la page : s'il n'a pas été enregistré en base, il ne peut pas être retrouvé automatiquement.
 
 La recherche par nom ou sujet, le tri et les exports sont réservés à l'espace professeur ; les noms des autres groupes ne sont pas publics.
 

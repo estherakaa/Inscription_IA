@@ -83,8 +83,6 @@ test('a Realtime outage remains visible until the subscription reconnects', asyn
   assert.match(element('#message-text').textContent, /mise à jour en direct est indisponible/);
   assert.equal(element('#retry-button').hidden, false);
 
-  element('#change-subject-button').listeners.click();
-  assert.match(element('#message-text').textContent, /mise à jour en direct est indisponible/);
   const fallback = [...timers.values()].find((timer) => timer.delay >= 30000);
   assert.ok(fallback);
   const previousReads = reads;
