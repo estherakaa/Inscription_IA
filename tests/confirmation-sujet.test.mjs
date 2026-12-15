@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
-function setup({ unavailable = false, networkError = false, deferredConfirmation = false } = {}) {
+function setup({ unavailable = false, networkError = false, deferredConfirmation = false, failSubjectsAfterConfirmation = false } = {}) {
   const elements = new Map();
+  const windowListeners = {};
   function makeElement() {
     return {
       hidden: false,
@@ -17,6 +18,7 @@ function setup({ unavailable = false, networkError = false, deferredConfirmation
       append(child) { this.children.push(child); },
       setAttribute() {},
       removeAttribute() {},
+      scrollIntoView() { this.scrolledIntoView = true; },
       showModal() { this.open = true; },
       close() { this.open = false; },
     };
@@ -42,7 +44,10 @@ function setup({ unavailable = false, networkError = false, deferredConfirmation
       return {
         select() { return this; },
         eq() { return this; },
-        async order() { return { data: reservation || unavailable && confirmations ? [] : [subject], error: null }; },
+        async order() {
+          if (reservation && failSubjectsAfterConfirmation) return { data: null, error: { message: 'Network error' } };
+          return { data: reservation || unavailable && confirmations ? [] : [subject], error: null };
+        },
       };
     },
     async rpc(name, args) {
@@ -75,13 +80,13 @@ function setup({ unavailable = false, networkError = false, deferredConfirmation
       getItem: () => JSON.stringify({ code: 'TEST', jeton: 'test' }),
       removeItem() { removed = true; },
     },
-    window: { addEventListener() {} },
+    window: { addEventListener(event, handler) { windowListeners[event] = handler; } },
     history: { replaceState() {}, pushState() {} },
     location: { href: 'http://localhost/' },
     setTimeout() {},
     clearTimeout() {},
   });
-  return { element, releaseConfirmation, get confirmations() { return confirmations; }, get removed() { return removed; } };
+  return { element, windowListeners, releaseConfirmation, get confirmations() { return confirmations; }, get removed() { return removed; } };
 }
 
 const flush = () => new Promise((resolve) => setImmediate(resolve));
@@ -156,5 +161,33 @@ test('a failed confirmation keeps the subject card usable for retry', async () =
   assert.equal(card.children[1].textContent, 'Choisir ce sujet');
   assert.equal(app.element('#subject-dialog').open, false);
   assert.match(app.element('#message-text').textContent, /erreur est survenue/);
+  assert.equal(app.element('#message').scrolledIntoView, true);
   assert.equal(app.removed, false);
+});
+
+test('leaving warns until the reservation is confirmed', async () => {
+  const app = setup();
+  await flush();
+  let prevented = false;
+  const event = { preventDefault() { prevented = true; }, returnValue: undefined };
+  app.windowListeners.beforeunload(event);
+  assert.equal(prevented, true);
+  assert.equal(event.returnValue, '');
+
+  app.element('#subjects-list').children[0].listeners.click();
+  app.element('#confirm-subject-button').listeners.click();
+  await flush();
+  prevented = false;
+  app.windowListeners.beforeunload(event);
+  assert.equal(prevented, false);
+});
+
+test('confirmation displays the summary even if the subjects list becomes unavailable', async () => {
+  const app = setup({ failSubjectsAfterConfirmation: true });
+  await flush();
+  app.element('#subjects-list').children[0].listeners.click();
+  app.element('#confirm-subject-button').listeners.click();
+  await flush();
+  assert.equal(app.element('#screen-confirmed').hidden, false);
+  assert.equal(app.removed, true);
 });

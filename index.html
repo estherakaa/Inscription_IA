@@ -75,8 +75,9 @@
         <div class="section-heading">
           <h2 id="subjects-title">Choisissez un sujet</h2>
           <p id="group-summary" class="group-summary"></p>
-          <p>Choisissez un sujet puis confirmez dans la fenêtre. Avant confirmation, votre choix n'est pas validé.</p>
+          <p>Choisissez un sujet, puis confirmez votre réservation.</p>
         </div>
+        <p class="reservation-pending" role="status"><strong>Réservation non confirmée.</strong> Votre groupe n'a pas encore de sujet. Confirmez votre choix avant de quitter.</p>
         <div id="subjects-list" class="subject-list" aria-live="polite"></div>
         <p id="subjects-empty" class="empty-state" hidden>Aucun sujet disponible pour le moment.</p>
       </section>
@@ -94,10 +95,10 @@
       <h2 id="subject-dialog-title">Confirmer votre sujet ?</h2>
       <p class="subject-dialog-label">Sujet choisi</p>
       <p id="subject-dialog-subject" class="subject-dialog-subject"></p>
-      <p id="subject-dialog-warning" class="subject-dialog-warning">Votre choix n'est pas encore validé. Ce sujet reste disponible jusqu'à votre confirmation.</p>
+      <p id="subject-dialog-warning" class="subject-dialog-warning">Ce sujet n'est pas encore réservé. Confirmez pour l'attribuer à votre groupe.</p>
       <div class="subject-dialog-actions">
-        <button id="confirm-subject-button" class="button button-primary" type="button">Confirmer mon choix</button>
-        <button id="cancel-subject-button" class="button button-secondary" type="button" autofocus>Choisir un autre sujet</button>
+        <button id="confirm-subject-button" class="button button-primary" type="button" autofocus>Confirmer la réservation</button>
+        <button id="cancel-subject-button" class="button button-secondary" type="button">Changer de sujet</button>
       </div>
     </dialog>
   </body>

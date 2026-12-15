@@ -248,9 +248,11 @@ async function refreshGroup({ updateHistory = true } = {}) {
     if (session !== activeSession) return;
     group = result;
     displayGroupSummary();
-    await loadSubjects();
-    if (session !== activeSession) return;
-    renderSubjectLists();
+    if (group?.reservation?.statut !== 'confirme') {
+      await loadSubjects();
+      if (session !== activeSession) return;
+      renderSubjectLists();
+    }
     routeFromGroup({ updateHistory });
     showMessage('');
   } catch (error) {
@@ -292,6 +294,7 @@ async function runAction(button, loadingText, action) {
       setScreen('group');
       showMessage(errorMessages.ACCES_REFUSE);
     }
+    if (button === confirmSubjectButton) messageBox.scrollIntoView({ block: 'center' });
   } finally {
     button.disabled = false;
     button.textContent = previousText;
@@ -395,6 +398,13 @@ retryButton.addEventListener('click', () => void restoreFromServer({ updateHisto
 
 window.addEventListener('popstate', () => {
   void restoreFromServer({ updateHistory: false });
+});
+
+window.addEventListener('beforeunload', (event) => {
+  if (session && group?.reservation?.statut !== 'confirme') {
+    event.preventDefault();
+    event.returnValue = '';
+  }
 });
 
 window.addEventListener('storage', (event) => {
