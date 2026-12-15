@@ -51,7 +51,7 @@ function runCli(args) {
   if (args.some((arg) => /["\r\n&|<>^%]/.test(arg))) {
     throw new Error('La configuration de la commande est invalide.');
   }
-  const command = `supabase.cmd ${args.map((arg) => `"${arg}"`).join(' ')}`;
+  const command = `supabase.cmd ${args.map((arg) => (/\s/.test(arg) ? `"${arg}"` : arg)).join(' ')}`;
   const result = process.platform === 'win32'
     ? spawnSync(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', command], { encoding: 'utf8', windowsHide: true })
     : spawnSync('supabase', args, { encoding: 'utf8' });
