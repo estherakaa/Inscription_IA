@@ -50,7 +50,7 @@ Pour tester localement, servez la racine du dossier avec un serveur HTTP statiqu
 
 Ouvrez le lien d'administration communiqué au professeur et connectez-vous avec le nom d'utilisateur et le mot de passe du compte autorisé. Ce lien difficile à deviner ne remplace pas l'authentification. Supabase Auth utilise en interne l'adresse technique décrite ci-dessus, invisible sur le formulaire.
 
-Pour la première configuration après la mise en ligne, exécutez `npm run config-admin` dans un terminal sur l'ordinateur du responsable, où la commande Supabase est déjà installée et connectée avec les droits sur le projet. La commande demande le mot de passe de chaque compte (saisie masquée, 12 caractères minimum), puis les enregistre. Aucun lien ni clé n'est affiché. Transmettez le mot de passe initial du professeur par un canal privé.
+Pour la première configuration après la mise en ligne, exécutez `npm run config-admin` dans un terminal sur l'ordinateur du responsable, où la commande Supabase est déjà installée et connectée avec les droits sur le projet. La commande demande le mot de passe de chaque compte (saisie masquée, 6 caractères minimum), puis les enregistre. Aucun lien ni clé n'est affiché. Transmettez le mot de passe initial du professeur par un canal privé.
 
 Chaque administrateur peut ensuite changer son propre mot de passe dans l'espace de gestion, en fournissant le mot de passe actuel. Les mots de passe doivent contenir au moins 12 caractères et 72 octets maximum. Comme l'adresse technique n'est pas une boîte mail, une réinitialisation après perte nécessite l'intervention d'un administrateur du projet.
 

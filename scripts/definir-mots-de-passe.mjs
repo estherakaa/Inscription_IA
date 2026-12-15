@@ -10,7 +10,7 @@ const accounts = [
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function motDePasseValide(password) {
-  return typeof password === 'string' && [...password].length >= 12 && Buffer.byteLength(password, 'utf8') <= 72;
+  return typeof password === 'string' && [...password].length >= 6 && Buffer.byteLength(password, 'utf8') <= 72;
 }
 
 export async function definirMotsDePasse({ trouverUtilisateur, demanderMotDePasse, definirMotDePasse, marquerActif }) {
@@ -25,9 +25,14 @@ export async function definirMotsDePasse({ trouverUtilisateur, demanderMotDePass
 
   const passwords = [];
   for (const { account } of users) {
-    const password = await demanderMotDePasse(account.name);
-    if (!motDePasseValide(password)) {
-      throw new Error(`Le mot de passe de ${account.name} doit contenir entre 12 caractères et 72 octets. Aucun mot de passe ne sera modifié.`);
+    let password;
+    for (let attempt = 1; ; attempt += 1) {
+      password = await demanderMotDePasse(account.name);
+      if (motDePasseValide(password)) break;
+      if (attempt === 3) {
+        throw new Error(`Mot de passe de ${account.name} refusé 3 fois. Aucun mot de passe ne sera modifié.`);
+      }
+      console.log('Trop court ou trop long : au moins 6 caractères, au plus 72 octets. Essayez encore.');
     }
     passwords.push(password);
   }

@@ -8,8 +8,8 @@ const users = {
 };
 
 test('password rules match the database limits', () => {
-  assert.equal(motDePasseValide('a'.repeat(11)), false);
-  assert.equal(motDePasseValide('a'.repeat(12)), true);
+  assert.equal(motDePasseValide('a'.repeat(5)), false);
+  assert.equal(motDePasseValide('a'.repeat(6)), true);
   assert.equal(motDePasseValide('é'.repeat(37)), false);
   assert.equal(motDePasseValide('é'.repeat(36)), true);
 });
@@ -28,14 +28,14 @@ test('both passwords are asked before any change is written', async () => {
   assert.equal(events.filter((e) => e.startsWith('activate:')).length, 2);
 });
 
-test('a short password stops the setup before any write', async () => {
+test('a password refused three times stops the setup before any write', async () => {
   const events = [];
   await assert.rejects(definirMotsDePasse({
     trouverUtilisateur: async (email) => users[email],
     demanderMotDePasse: async () => 'court',
     definirMotDePasse: async () => events.push('set'),
     marquerActif: async () => events.push('activate'),
-  }), /12 caractères/);
+  }), /refusé 3 fois/);
   assert.deepEqual(events, []);
 });
 
