@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
-function setup({ unavailable = false, networkError = false } = {}) {
+function setup({ unavailable = false, networkError = false, confirmChoice = true } = {}) {
   const elements = new Map();
   function makeElement() {
     return {
@@ -25,6 +25,7 @@ function setup({ unavailable = false, networkError = false } = {}) {
   const subject = { id: 'sujet-1', titre: 'Sujet de test', etat: 'disponible' };
   let reservation = null;
   let confirmations = 0;
+  const prompts = [];
   let removed = false;
   const supabase = {
     channel() {
@@ -67,27 +68,47 @@ function setup({ unavailable = false, networkError = false } = {}) {
       getItem: () => JSON.stringify({ code: 'TEST', jeton: 'test' }),
       removeItem() { removed = true; },
     },
-    window: { addEventListener() {} },
+    window: {
+      addEventListener() {},
+      confirm(message) {
+        prompts.push(message);
+        return confirmChoice;
+      },
+    },
     history: { replaceState() {}, pushState() {} },
     location: { href: 'http://localhost/' },
     setTimeout() {},
     clearTimeout() {},
   });
-  return { element, get confirmations() { return confirmations; }, get removed() { return removed; } };
+  return { element, prompts, get confirmations() { return confirmations; }, get removed() { return removed; } };
 }
 
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 
-test('one click confirms the chosen subject and displays the summary', async () => {
+test('confirming the prompt assigns the chosen subject and displays the summary', async () => {
   const app = setup();
   await flush();
   const card = app.element('#subjects-list').children[0];
   card.listeners.click();
   card.listeners.click();
   await flush();
+  assert.equal(app.prompts.length, 1);
+  assert.match(app.prompts[0], /Sujet de test/);
+  assert.match(app.prompts[0], /pas encore validé/);
   assert.equal(app.confirmations, 1);
   assert.equal(app.element('#screen-confirmed').hidden, false);
   assert.equal(app.removed, true);
+});
+
+test('cancelling the prompt leaves the subject unassigned', async () => {
+  const app = setup({ confirmChoice: false });
+  await flush();
+  app.element('#subjects-list').children[0].listeners.click();
+  await flush();
+  assert.equal(app.prompts.length, 1);
+  assert.equal(app.confirmations, 0);
+  assert.equal(app.element('#screen-subjects').hidden, false);
+  assert.equal(app.removed, false);
 });
 
 test('a subject taken by another group is not confirmed and the list refreshes', async () => {

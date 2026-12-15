@@ -294,6 +294,11 @@ async function runAction(button, loadingText, action, label = button) {
 }
 
 function chooseSubject(subject, button, label) {
+  if (busy) return;
+  const confirmed = window.confirm(
+    `Voulez-vous confirmer ce sujet ?\n\n${subject.titre}\n\nVotre choix n'est pas encore validé. Le sujet reste disponible jusqu'à votre confirmation.`
+  );
+  if (!confirmed) return;
   void runAction(button, 'Confirmation…', async () => {
     try {
       await callRpc('confirmer_sujet', {
