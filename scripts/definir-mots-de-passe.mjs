@@ -125,7 +125,7 @@ async function main() {
     definirMotDePasse: (id, password) => request(`/auth/v1/admin/users/${id}`, { method: 'PUT', body: { password } }),
     marquerActif: (id) => {
       const sql = `update public.admins set activation_requise = false, mot_de_passe_initial_hash = null where user_id = '${id}'`;
-      runCli(['db', 'query', `--remote=${project}`, '--output', 'json', sql]);
+      runCli(['db', 'query', `--remote=${project}`, '--yes', '--output', 'json', sql]);
     },
   });
   console.log('Configuration terminée. Connectez-vous à la page de gestion avec ces mots de passe.');
