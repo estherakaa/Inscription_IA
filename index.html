@@ -90,5 +90,15 @@
         <button id="download-summary-button" class="button button-primary" type="button">Télécharger la synthèse (.txt)</button>
       </section>
     </main>
+    <dialog id="subject-dialog" class="subject-dialog" aria-labelledby="subject-dialog-title" aria-describedby="subject-dialog-warning">
+      <h2 id="subject-dialog-title">Confirmer votre sujet ?</h2>
+      <p class="subject-dialog-label">Sujet choisi</p>
+      <p id="subject-dialog-subject" class="subject-dialog-subject"></p>
+      <p id="subject-dialog-warning" class="subject-dialog-warning">Votre choix n'est pas encore validé. Ce sujet reste disponible jusqu'à votre confirmation.</p>
+      <div class="subject-dialog-actions">
+        <button id="confirm-subject-button" class="button button-primary" type="button">Confirmer mon choix</button>
+        <button id="cancel-subject-button" class="button button-secondary" type="button" autofocus>Choisir un autre sujet</button>
+      </div>
+    </dialog>
   </body>
 </html>

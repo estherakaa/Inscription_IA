@@ -12,10 +12,14 @@ const messageText = document.querySelector('#message-text');
 const retryButton = document.querySelector('#retry-button');
 const groupForm = document.querySelector('#group-form');
 const subjectsList = document.querySelector('#subjects-list');
+const subjectDialog = document.querySelector('#subject-dialog');
+const confirmSubjectButton = document.querySelector('#confirm-subject-button');
+const cancelSubjectButton = document.querySelector('#cancel-subject-button');
 
 let session = null;
 let group = null;
 let subjects = [];
+let selectedSubject = null;
 let busy = false;
 let refreshInFlight = null;
 let realtimeRetry = null;
@@ -102,6 +106,7 @@ function setSession(value) {
 }
 
 function clearSession() {
+  closeSubjectDialog();
   stopSubjectSubscription();
   localStorage.removeItem(SESSION_KEY);
   session = null;
@@ -152,9 +157,9 @@ function makeSubjectCard(subject, onChoose) {
   const title = addText(details, 'span', 'subject-title', subject.titre);
   title.setAttribute('aria-hidden', 'true');
   button.append(details);
-  const label = addText(button, 'span', 'availability', 'Confirmer ce sujet');
-  button.addEventListener('click', () => onChoose(subject, button, label));
-  button.setAttribute('aria-label', `Confirmer le sujet ${subject.titre}`);
+  addText(button, 'span', 'availability', 'Choisir ce sujet');
+  button.addEventListener('click', () => onChoose(subject));
+  button.setAttribute('aria-label', `Choisir le sujet ${subject.titre}`);
   return button;
 }
 
@@ -213,6 +218,7 @@ function renderConfirmedSummary() {
 
 function routeFromGroup({ updateHistory = true } = {}) {
   if (group?.reservation?.statut === 'confirme') {
+    closeSubjectDialog();
     renderConfirmedSummary();
     localStorage.removeItem(SESSION_KEY);
     session = null;
@@ -270,12 +276,12 @@ async function restoreFromServer({ updateHistory = false } = {}) {
   await refreshGroup({ updateHistory });
 }
 
-async function runAction(button, loadingText, action, label = button) {
+async function runAction(button, loadingText, action) {
   if (busy) return;
   busy = true;
-  const previousText = label.textContent;
+  const previousText = button.textContent;
   button.disabled = true;
-  label.textContent = loadingText;
+  button.textContent = loadingText;
   showMessage('');
   try {
     await action();
@@ -288,18 +294,41 @@ async function runAction(button, loadingText, action, label = button) {
     }
   } finally {
     button.disabled = false;
-    label.textContent = previousText;
+    button.textContent = previousText;
     busy = false;
   }
 }
 
-function chooseSubject(subject, button, label) {
-  if (busy) return;
-  const confirmed = window.confirm(
-    `Voulez-vous confirmer ce sujet ?\n\n${subject.titre}\n\nVotre choix n'est pas encore validé. Le sujet reste disponible jusqu'à votre confirmation.`
-  );
-  if (!confirmed) return;
-  void runAction(button, 'Confirmation…', async () => {
+function closeSubjectDialog() {
+  selectedSubject = null;
+  if (subjectDialog.open) subjectDialog.close();
+}
+
+function chooseSubject(subject) {
+  if (busy || subjectDialog.open) return;
+  selectedSubject = subject;
+  document.querySelector('#subject-dialog-subject').textContent = subject.titre;
+  showMessage('');
+  subjectDialog.showModal();
+}
+
+cancelSubjectButton.addEventListener('click', () => {
+  if (!busy) closeSubjectDialog();
+});
+
+subjectDialog.addEventListener('cancel', (event) => {
+  if (busy) {
+    event.preventDefault();
+  } else {
+    selectedSubject = null;
+  }
+});
+
+confirmSubjectButton.addEventListener('click', () => {
+  if (busy || !subjectDialog.open || !selectedSubject || !session) return;
+  const subject = selectedSubject;
+  cancelSubjectButton.disabled = true;
+  void runAction(confirmSubjectButton, 'Confirmation…', async () => {
     try {
       await callRpc('confirmer_sujet', {
         p_code: session.code,
@@ -307,14 +336,18 @@ function chooseSubject(subject, button, label) {
         p_sujet_id: subject.id,
       });
     } catch (error) {
+      closeSubjectDialog();
       if (['SUJET_INDISPONIBLE', 'SUJET_INTROUVABLE'].includes(getErrorCode(error))) {
         await refreshGroup();
       }
       throw error;
     }
     await refreshGroup();
-  }, label);
-}
+    closeSubjectDialog();
+  }).finally(() => {
+    cancelSubjectButton.disabled = false;
+  });
+});
 
 groupForm.addEventListener('submit', async (event) => {
   event.preventDefault();

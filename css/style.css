@@ -188,6 +188,47 @@ h1 {
   background: #f7f8fa;
 }
 
+.subject-dialog {
+  width: min(100% - 32px, 480px);
+  max-height: calc(100% - 32px);
+  padding: 24px;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--text);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 25%);
+}
+
+.subject-dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.subject-dialog h2 {
+  margin-bottom: 16px;
+  font-size: 1.25rem;
+}
+
+.subject-dialog-label {
+  margin-bottom: 4px;
+  color: var(--muted);
+}
+
+.subject-dialog-subject {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.subject-dialog-warning {
+  padding: 12px;
+  border-radius: 8px;
+  background: #fff5db;
+  color: #694900;
+}
+
+.subject-dialog-actions {
+  display: grid;
+  gap: 8px;
+}
+
 #group-form > .button-primary {
   width: 100%;
   margin-top: 4px;
