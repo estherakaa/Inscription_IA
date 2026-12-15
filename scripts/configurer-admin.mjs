@@ -11,7 +11,8 @@ const adminPage = 'https://inscription-ia.netlify.app/gestion-8a4a1079d2c5b73909
 
 export async function createInitialLinks(admins, request, showLink) {
   if (!Array.isArray(admins) || admins.length !== accounts.length) {
-    throw new Error('La liste des administrateurs est inattendue. Aucune activation ne sera lancée.');
+    const received = Array.isArray(admins) ? `${admins.length} ligne(s)` : typeof admins;
+    throw new Error(`La liste des administrateurs est inattendue (${received}, 2 attendues). Aucune activation ne sera lancée.`);
   }
 
   const pending = [];
