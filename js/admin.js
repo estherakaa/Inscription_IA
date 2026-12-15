@@ -1,5 +1,5 @@
 import { supabase, PRESENCE_SHARDS, presenceChannelName } from './supabase.js';
-import { downloadCsv, formatGroupNumber, groupsCsv, studentsCsv } from './export.js';
+import { downloadXlsx, formatGroupNumber, groupsXlsx, studentsXlsx } from './export.js';
 import { changePassword } from './password.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -752,13 +752,13 @@ $('#refresh-button').addEventListener('click', (event) => {
 });
 
 for (const [selector, build, filename] of [
-  ['#export-groups-button', groupsCsv, 'groupes_ia'],
-  ['#export-students-button', studentsCsv, 'etudiants_ia'],
+  ['#export-groups-button', groupsXlsx, 'groupes_ia'],
+  ['#export-students-button', studentsXlsx, 'etudiants_ia'],
 ]) {
   $(selector).addEventListener('click', (event) => {
     void runOperation(event.currentTarget, async () => {
-      if (await loadData()) downloadCsv(build(data.groups), filename);
-    }, { refresh: false, success: 'Export téléchargé.' });
+      if (await loadData()) downloadXlsx(build(data.groups), filename);
+    }, { refresh: false, success: 'Export Excel téléchargé.' });
   });
 }
 

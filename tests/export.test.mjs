@@ -1,6 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groupsCsv, makeCsv, studentsCsv } from '../js/export.js';
+import { groupsCsv, groupsXlsx, makeCsv, studentsCsv, studentsXlsx } from '../js/export.js';
+
+function readStoredZip(bytes) {
+  const entries = new Map();
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const decoder = new TextDecoder();
+  let offset = 0;
+  while (view.getUint32(offset, true) === 0x04034b50) {
+    const nameLength = view.getUint16(offset + 26, true);
+    const extraLength = view.getUint16(offset + 28, true);
+    const size = view.getUint32(offset + 18, true);
+    const nameStart = offset + 30;
+    const dataStart = nameStart + nameLength + extraLength;
+    const name = decoder.decode(bytes.subarray(nameStart, nameStart + nameLength));
+    entries.set(name, decoder.decode(bytes.subarray(dataStart, dataStart + size)));
+    offset = dataStart + size;
+  }
+  return entries;
+}
 
 test('CSV escapes special characters and protects spreadsheet formulas', () => {
   const csv = makeCsv([['=SUM(A1)', ' +cmd', '\t@cmd', '+243123456789', 'nom "complet"', 'ligne\nsuivante']]);
@@ -20,4 +38,26 @@ test('exports all members in group and rank order, including incomplete groups',
   assert.match(groupLines[2], /^"Groupe 012";"Chef Douze"/);
   assert.match(studentLines[1], /^"Groupe 002";"1";"Chef Deux"/);
   assert.match(studentLines[2], /^"Groupe 002";"2";"Membre Deux"/);
+});
+
+test('creates an Excel workbook with normalized names and preserved accents', () => {
+  const groups = [{
+    numero: 4,
+    membres: [
+      { rang: 1, nom_complet: '  Déborah   Ngonde ', email: 'deb@example.invalid', telephone: '+243123456789', role: 'chef' },
+      { rang: 2, nom_complet: 'Élodie Test', email: 'elo@example.invalid', telephone: null, role: 'membre' },
+    ],
+    reservation: { sujet_titre: 'Intelligence artificielle', confirmed_at: null },
+    statut_label: 'Confirmé',
+  }];
+  const groupsEntries = readStoredZip(groupsXlsx(groups));
+  const studentsEntries = readStoredZip(studentsXlsx(groups));
+
+  assert.ok(groupsEntries.has('[Content_Types].xml'));
+  assert.match(groupsEntries.get('xl/workbook.xml'), /name="Groupes"/);
+  assert.match(groupsEntries.get('xl/worksheets/sheet1.xml'), /DÉBORAH NGONDE/);
+  assert.match(groupsEntries.get('xl/worksheets/sheet1.xml'), /\+243123456789/);
+  assert.match(groupsEntries.get('xl/worksheets/sheet1.xml'), /autoFilter/);
+  assert.match(studentsEntries.get('xl/workbook.xml'), /name="Etudiants"/);
+  assert.match(studentsEntries.get('xl/worksheets/sheet1.xml'), /ÉLODIE TEST/);
 });

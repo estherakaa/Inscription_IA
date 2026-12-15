@@ -58,7 +58,7 @@ Chaque administrateur peut ensuite changer son propre mot de passe dans l'espace
 
 L'espace permet de rechercher et trier les groupes, modifier les membres, les déplacer, désigner un chef, attribuer ou libérer un sujet et dissoudre un groupe. Les sujets peuvent être ajoutés, modifiés ou supprimés lorsqu'ils ne sont pas attribués. Les suppressions et libérations demandent une confirmation dans la page.
 
-Les exports CSV des groupes et des étudiants sont rechargés avant téléchargement. Ils contiennent les coordonnées et doivent donc être conservés et partagés avec précaution. Les formules de tableur sont neutralisées et le format est compatible avec Excel en français.
+Les exports Excel (.xlsx) des groupes et des étudiants sont rechargés avant téléchargement. Les noms y sont uniformisés en majuscules, sans supprimer les accents. Les fichiers contiennent des coordonnées et doivent donc être conservés et partagés avec précaution.
 
 La vue développeur affiche l'état de lecture des données et de Realtime, une estimation du nombre d'onglets étudiants connectés et jusqu'à 20 erreurs de la session courante, conservées uniquement dans la page. La présence est répartie sur 16 canaux et différée jusqu'à 20 secondes pour limiter les pics. Elle ne contient pas de nom ni de coordonnées ; ses canaux publics ne constituent pas une mesure infalsifiable ni privée. Chaque onglet est compté séparément et une déconnexion peut prendre du temps à apparaître.
 
