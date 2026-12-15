@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SUPABASE_URL } from '../js/config.js';
 
@@ -47,13 +47,11 @@ export async function createInitialLinks(admins, request, showLink) {
   return pending.length;
 }
 
+const supabaseScript = join(process.env.APPDATA || '', 'npm', 'node_modules', 'supabase', 'dist', 'supabase.js');
+
 function runCli(args) {
-  if (args.some((arg) => /["\r\n&|<>^%]/.test(arg))) {
-    throw new Error('La configuration de la commande est invalide.');
-  }
-  const command = `supabase.cmd ${args.map((arg) => (/\s/.test(arg) ? `"${arg}"` : arg)).join(' ')}`;
   const result = process.platform === 'win32'
-    ? spawnSync(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', command], { encoding: 'utf8', windowsHide: true })
+    ? spawnSync(process.execPath, [supabaseScript, ...args], { encoding: 'utf8', windowsHide: true })
     : spawnSync('supabase', args, { encoding: 'utf8' });
   if (result.error || result.status !== 0) {
     throw new Error('Impossible de lire la configuration du projet. Vérifiez que la commande Supabase est installée et connectée.');
