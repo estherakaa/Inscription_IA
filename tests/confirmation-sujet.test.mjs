@@ -250,21 +250,21 @@ test('submission without an explicit participant count is blocked with a clear p
   assert.equal(app.rpcCalls.includes('creer_groupe'), false);
 });
 
-test('the chosen participant count controls which member details are submitted', async () => {
+test('the chosen participant count controls submitted members and normalizes name whitespace', async () => {
   const expectedMembers = [
-    { nom: 'Chef', email: 'chef@example.invalid' },
-    { nom: 'Deuxième', email: 'deuxieme@example.invalid' },
-    { nom: 'Troisième', email: 'troisieme@example.invalid' },
+    { nom: 'Chef Nom', email: 'chef@example.invalid' },
+    { nom: 'Deuxième Nom', email: 'deuxieme@example.invalid' },
+    { nom: 'Troisième Nom', email: 'troisieme@example.invalid' },
   ];
   for (const memberCount of [1, 2, 3]) {
     const formValues = {
       'member-count': String(memberCount),
-      'leader-name': expectedMembers[0].nom,
+      'leader-name': '  Chef   Nom  ',
       'leader-email': expectedMembers[0].email,
       'leader-phone': '0812345678',
-      'member-two-name': expectedMembers[1].nom,
+      'member-two-name': '  Deuxième   Nom ',
       'member-two-email': expectedMembers[1].email,
-      'member-three-name': expectedMembers[2].nom,
+      'member-three-name': '\tTroisième  Nom\t',
       'member-three-email': expectedMembers[2].email,
     };
     const app = setup({ formValues });
@@ -277,4 +277,21 @@ test('the chosen participant count controls which member details are submitted',
     await app.element('#group-form').listeners.submit({ preventDefault() {} });
     assert.deepEqual(JSON.parse(JSON.stringify(app.createdMembers)), expectedMembers.slice(0, memberCount));
   }
+});
+
+test('a whitespace-only full name is rejected before contacting the service', async () => {
+  const app = setup({
+    formValues: {
+      'member-count': '1',
+      'leader-name': '   ',
+      'leader-email': 'chef@example.invalid',
+      'leader-phone': '0812345678',
+    },
+  });
+  app.element('#member-count').value = '1';
+
+  await app.element('#group-form').listeners.submit({ preventDefault() {} });
+
+  assert.equal(app.rpcCalls.includes('creer_groupe'), false);
+  assert.match(app.element('#message-text').textContent, /entre 3 et 100 caractères/);
 });

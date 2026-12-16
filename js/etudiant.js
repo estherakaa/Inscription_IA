@@ -73,6 +73,15 @@ function translateError(error) {
   return 'Une erreur est survenue. Vérifiez votre connexion et réessayez.';
 }
 
+function normalizeFullName(value) {
+  return String(value ?? '').replace(/\s+/gu, ' ').trim();
+}
+
+function isValidFullName(name) {
+  const length = Array.from(name).length;
+  return length >= 3 && length <= 100;
+}
+
 async function callRpc(name, args) {
   const { data, error } = await supabase.rpc(name, args);
   if (error) throw error;
@@ -368,18 +377,23 @@ groupForm.addEventListener('submit', async (event) => {
   }
   if (!groupForm.reportValidity() || busy) return;
 
+  const values = new FormData(groupForm);
+  const members = [
+    { nom: normalizeFullName(values.get('leader-name')), email: values.get('leader-email') },
+  ];
+  if (memberCount >= 2) {
+    members.push({ nom: normalizeFullName(values.get('member-two-name')), email: values.get('member-two-email') });
+  }
+  if (memberCount === 3) {
+    members.push({ nom: normalizeFullName(values.get('member-three-name')), email: values.get('member-three-email') });
+  }
+  if (!members.every(({ nom }) => isValidFullName(nom))) {
+    showMessage(errorMessages.NOMS_INVALIDES);
+    return;
+  }
+
   const button = document.querySelector('#create-group-button');
   await runAction(button, 'Inscription…', async () => {
-    const values = new FormData(groupForm);
-    const members = [
-      { nom: values.get('leader-name'), email: values.get('leader-email') },
-    ];
-    if (memberCount >= 2) {
-      members.push({ nom: values.get('member-two-name'), email: values.get('member-two-email') });
-    }
-    if (memberCount === 3) {
-      members.push({ nom: values.get('member-three-name'), email: values.get('member-three-email') });
-    }
     const result = await callRpc('creer_groupe', {
       p_membres: members,
       p_telephone_chef: values.get('leader-phone'),
