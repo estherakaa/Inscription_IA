@@ -51,14 +51,17 @@ declare
   v_emails text[] := array[]::text[];
 begin
   perform public.expirer_reservations();
-  if jsonb_typeof(p_membres) <> 'array' or jsonb_array_length(p_membres) <> 3 then
+  if p_membres is null or jsonb_typeof(p_membres) <> 'array' then
+    raise exception 'NOMS_INVALIDES';
+  end if;
+  if jsonb_array_length(p_membres) not between 1 and 3 then
     raise exception 'NOMS_INVALIDES';
   end if;
   v_tel := public.normaliser_telephone(coalesce(p_telephone_chef, ''));
   if v_tel !~ '^\+?[0-9]{9,15}$' then
     raise exception 'TELEPHONE_INVALIDE';
   end if;
-  for v_i in 0..2 loop
+  for v_i in 0..(jsonb_array_length(p_membres) - 1) loop
     v_nom := btrim(regexp_replace(coalesce(p_membres->v_i->>'nom', ''), '\s+', ' ', 'g'));
     v_email := lower(btrim(coalesce(p_membres->v_i->>'email', '')));
     if char_length(v_nom) not between 3 and 100 then raise exception 'NOMS_INVALIDES'; end if;
@@ -80,7 +83,7 @@ begin
   insert into public.groupes (code_inscription, token_hash)
   values (v_code, encode(extensions.digest(v_jeton, 'sha256'), 'hex'))
   returning id, numero into v_groupe, v_numero;
-  for v_i in 0..2 loop
+  for v_i in 0..(jsonb_array_length(p_membres) - 1) loop
     insert into public.etudiants (groupe_id, nom_complet, nom_normalise, email, telephone, role, rang)
     values (
       v_groupe,
@@ -175,7 +178,7 @@ declare
 begin
   perform public.expirer_reservations();
   v_groupe := public.groupe_authentifie(p_code, p_jeton);
-  if (select count(*) from public.etudiants where groupe_id = v_groupe) <> 3 then
+  if (select count(*) from public.etudiants where groupe_id = v_groupe) not between 1 and 3 then
     raise exception 'GROUPE_INCOMPLET';
   end if;
   select * into v_reservation from public.reservations
@@ -388,7 +391,6 @@ begin
     v_noms := array_append(v_noms, public.normaliser_nom(v_nom));
     v_emails := array_append(v_emails, v_email);
   end loop;
-  if p_sujet_id is not null and v_count <> 3 then raise exception 'GROUPE_INCOMPLET'; end if;
   if p_sujet_id is not null and not exists (
     select 1 from public.sujets where id = p_sujet_id and etat = 'disponible'
   ) then raise exception 'SUJET_INDISPONIBLE'; end if;
@@ -433,7 +435,7 @@ begin
   perform public.expirer_reservations();
   perform 1 from public.groupes where id = p_groupe_id for update;
   if not found then raise exception 'GROUPE_INTROUVABLE'; end if;
-  if (select count(*) from public.etudiants where groupe_id = p_groupe_id) <> 3 then
+  if (select count(*) from public.etudiants where groupe_id = p_groupe_id) not between 1 and 3 then
     raise exception 'GROUPE_INCOMPLET';
   end if;
   select id into v_ancienne from public.reservations

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f7f8fa">
-    <title>Enregistrement des groupes d’IA</title>
+    <title>Inscription aux TP d’IA</title>
     <link rel="stylesheet" href="./css/style.css">
     <script defer src="./js/vendor/supabase.js"></script>
     <script type="module" src="./js/etudiant.js"></script>
@@ -12,9 +12,9 @@
   <body>
     <main class="page-shell">
       <header class="page-header">
-        <h1>Enregistrement des groupes d’IA</h1>
+        <h1>Inscription aux TP d’IA</h1>
         <ol class="progress" aria-label="Étapes de l'inscription">
-          <li data-progress="group">1 Groupe</li>
+          <li data-progress="group">1 Inscription</li>
           <li data-progress="subject">2 Sujet</li>
           <li data-progress="confirmation">3 Confirmation</li>
         </ol>
@@ -27,11 +27,21 @@
 
       <section id="screen-group" class="panel" aria-labelledby="group-title" hidden>
         <div class="section-heading">
-          <h2 id="group-title">Votre groupe</h2>
+          <h2 id="group-title">Votre inscription</h2>
         </div>
         <form id="group-form">
+          <div class="field">
+            <label for="member-count">Combien serez-vous ?</label>
+            <select id="member-count" name="member-count" aria-describedby="member-count-help" required>
+              <option value="" selected disabled>Choisissez le nombre d’étudiants</option>
+              <option value="1">Seul(e) — 1 étudiant</option>
+              <option value="2">2 étudiants</option>
+              <option value="3">3 étudiants</option>
+            </select>
+            <p id="member-count-help" class="field-help">Ce choix est obligatoire avant de continuer.</p>
+          </div>
           <fieldset class="member-fields">
-            <legend>Chef de groupe</legend>
+            <legend id="leader-legend">Vos informations</legend>
             <div class="field">
               <label for="leader-name">Nom complet (nom, post-nom et prénom)</label>
               <input id="leader-name" name="leader-name" autocomplete="name" minlength="3" maxlength="100" required>
@@ -45,7 +55,7 @@
               <input id="leader-phone" name="leader-phone" type="tel" autocomplete="tel" inputmode="tel" required>
             </div>
           </fieldset>
-          <fieldset class="member-fields">
+          <fieldset id="member-two-fields" class="member-fields" hidden disabled>
             <legend>Deuxième membre</legend>
             <div class="field">
               <label for="member-two-name">Nom complet</label>
@@ -56,7 +66,7 @@
               <input id="member-two-email" name="member-two-email" type="email" autocomplete="email" required>
             </div>
           </fieldset>
-          <fieldset class="member-fields">
+          <fieldset id="member-three-fields" class="member-fields" hidden disabled>
             <legend>Troisième membre</legend>
             <div class="field">
               <label for="member-three-name">Nom complet</label>
@@ -77,7 +87,7 @@
           <p id="group-summary" class="group-summary"></p>
           <p>Choisissez un sujet, puis confirmez votre réservation.</p>
         </div>
-        <p class="reservation-pending" role="status"><strong>Réservation non confirmée.</strong> Votre groupe n'a pas encore de sujet. Confirmez votre choix avant de quitter.</p>
+        <p class="reservation-pending" role="status"><strong>Réservation non confirmée.</strong> <span id="pending-reservation-owner">Votre groupe</span> n'a pas encore de sujet. Confirmez votre choix avant de quitter.</p>
         <div id="subjects-list" class="subject-list" aria-live="polite"></div>
         <p id="subjects-empty" class="empty-state" hidden>Aucun sujet disponible pour le moment.</p>
       </section>
@@ -87,7 +97,7 @@
           <h2 id="confirmed-title">Inscription confirmée</h2>
         </div>
         <div id="confirmed-summary"></div>
-        <p class="privacy-note">Le chef de groupe doit capturer cet écran ou télécharger la synthèse avant de quitter cette page.</p>
+        <p class="privacy-note">L'étudiant seul ou le chef du groupe doit capturer cet écran ou télécharger la synthèse avant de quitter cette page.</p>
         <button id="download-summary-button" class="button button-primary" type="button">Télécharger la synthèse (.txt)</button>
       </section>
     </main>
@@ -95,7 +105,7 @@
       <h2 id="subject-dialog-title">Confirmer votre sujet ?</h2>
       <p class="subject-dialog-label">Sujet choisi</p>
       <p id="subject-dialog-subject" class="subject-dialog-subject"></p>
-      <p id="subject-dialog-warning" class="subject-dialog-warning">Ce sujet n'est pas encore réservé. Confirmez pour l'attribuer à votre groupe.</p>
+      <p id="subject-dialog-warning" class="subject-dialog-warning">Ce sujet n'est pas encore réservé. Confirmez pour l'attribuer à <span id="subject-reservation-owner">votre groupe</span>.</p>
       <div class="subject-dialog-actions">
         <button id="confirm-subject-button" class="button button-primary" type="button" autofocus>Confirmer la réservation</button>
         <button id="cancel-subject-button" class="button button-secondary" type="button">Changer de sujet</button>

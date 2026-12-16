@@ -31,8 +31,8 @@ const errorMessages = {
   ACCES_REFUSE: 'Session invalide. Contactez le professeur si vous avez perdu votre session.',
   EMAIL_INVALIDE: "Une adresse email n'est pas valide.",
   GROUPE_DEJA_CONFIRME: 'Votre inscription est déjà confirmée.',
-  GROUPE_INCOMPLET: "Votre groupe n'a pas trois membres. Contactez le professeur.",
-  NOMS_IDENTIQUES: 'Les noms complets et les adresses email des trois membres doivent être différents.',
+  GROUPE_INCOMPLET: "Le nombre d'étudiants de votre inscription est invalide. Contactez le professeur.",
+  NOMS_IDENTIQUES: 'Les noms complets et les adresses email doivent être différents.',
   NOMS_INVALIDES: 'Vérifiez que chaque nom complet contient entre 3 et 100 caractères.',
   SUJET_INDISPONIBLE: 'Ce sujet vient d’être choisi par un autre groupe. Choisissez-en un autre.',
   SUJET_INTROUVABLE: "Ce sujet n'est plus disponible. Actualisez la liste.",
@@ -145,7 +145,11 @@ function formatGroupNumber(number) {
 
 function displayGroupSummary() {
   const summary = document.querySelector('#group-summary');
-  summary.textContent = `Groupe ${formatGroupNumber(group.numero)} · ${group.membres.map((member) => member.nom).join(', ')}`;
+  const isSolo = group.membres.length === 1;
+  const label = isSolo ? 'Étudiant' : 'Groupe';
+  summary.textContent = `${label} ${formatGroupNumber(group.numero)} · ${group.membres.map((member) => member.nom).join(', ')}`;
+  document.querySelector('#pending-reservation-owner').textContent = isSolo ? 'Votre inscription' : 'Votre groupe';
+  document.querySelector('#subject-reservation-owner').textContent = isSolo ? 'votre inscription' : 'votre groupe';
 }
 
 function makeSubjectCard(subject, onChoose) {
@@ -190,7 +194,8 @@ function renderMemberList(container, members) {
   for (const member of members) {
     const item = document.createElement('li');
     addText(item, 'span', 'member-name', member.nom);
-    if (member.role === 'chef') addText(item, 'span', 'role-badge is-leader', 'Chef');
+    if (members.length === 1) addText(item, 'span', 'role-badge', 'Étudiant');
+    else if (member.role === 'chef') addText(item, 'span', 'role-badge is-leader', 'Chef');
     list.append(item);
   }
   container.append(list);
@@ -202,7 +207,8 @@ function renderConfirmedSummary() {
 
   const groupNumber = document.createElement('div');
   groupNumber.className = 'confirmed-group';
-  addText(groupNumber, 'span', 'confirmed-group-label', 'Groupe');
+  const isSolo = group.membres.length === 1;
+  addText(groupNumber, 'span', 'confirmed-group-label', isSolo ? 'Étudiant' : 'Groupe');
   addText(groupNumber, 'strong', 'confirmed-group-number', formatGroupNumber(group.numero));
   container.append(groupNumber);
 
@@ -212,7 +218,7 @@ function renderConfirmedSummary() {
   addText(topicBlock, 'p', '', group.reservation.sujet);
   container.append(topicBlock);
 
-  addText(container, 'h3', 'confirmed-members-heading', 'Membres du groupe');
+  addText(container, 'h3', 'confirmed-members-heading', isSolo ? 'Vos informations' : 'Membres du groupe');
   renderMemberList(container, group.membres);
 }
 
@@ -354,6 +360,12 @@ confirmSubjectButton.addEventListener('click', () => {
 
 groupForm.addEventListener('submit', async (event) => {
   event.preventDefault();
+  const memberCount = Number(memberCountSelect.value);
+  if (![1, 2, 3].includes(memberCount)) {
+    showMessage('Choisissez d’abord si vous êtes seul, à deux ou à trois.');
+    memberCountSelect.focus();
+    return;
+  }
   if (!groupForm.reportValidity() || busy) return;
 
   const button = document.querySelector('#create-group-button');
@@ -361,9 +373,13 @@ groupForm.addEventListener('submit', async (event) => {
     const values = new FormData(groupForm);
     const members = [
       { nom: values.get('leader-name'), email: values.get('leader-email') },
-      { nom: values.get('member-two-name'), email: values.get('member-two-email') },
-      { nom: values.get('member-three-name'), email: values.get('member-three-email') },
     ];
+    if (memberCount >= 2) {
+      members.push({ nom: values.get('member-two-name'), email: values.get('member-two-email') });
+    }
+    if (memberCount === 3) {
+      members.push({ nom: values.get('member-three-name'), email: values.get('member-three-email') });
+    }
     const result = await callRpc('creer_groupe', {
       p_membres: members,
       p_telephone_chef: values.get('leader-phone'),
@@ -376,18 +392,20 @@ groupForm.addEventListener('submit', async (event) => {
 });
 
 document.querySelector('#download-summary-button').addEventListener('click', () => {
+  const isSolo = group.membres.length === 1;
+  const label = isSolo ? 'Étudiant' : 'Groupe';
   const lines = [
-    'Enregistrement des groupes d’IA',
-    `Groupe ${formatGroupNumber(group.numero)}`,
+    'Inscription aux TP d’IA',
+    `${label} ${formatGroupNumber(group.numero)}`,
     '',
     `Sujet attribué : ${group.reservation.sujet}`,
     '',
-    ...group.membres.map((member, index) => `${index + 1}. ${member.nom}${member.role === 'chef' ? ' (chef)' : ''}`),
+    ...group.membres.map((member, index) => `${index + 1}. ${member.nom}${member.role === 'chef' && !isSolo ? ' (chef)' : ''}`),
   ];
   const url = URL.createObjectURL(new Blob([lines.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = `groupe-${formatGroupNumber(group.numero)}.txt`;
+  link.download = `${isSolo ? 'etudiant' : 'groupe'}-${formatGroupNumber(group.numero)}.txt`;
   document.body.append(link);
   link.click();
   link.remove();
@@ -498,6 +516,18 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && session && !busy) {
     void refreshGroup({ updateHistory: false });
   }
+});
+
+const memberCountSelect = document.querySelector('#member-count');
+memberCountSelect.addEventListener('change', () => {
+  const count = Number(memberCountSelect.value);
+  const secondFields = document.querySelector('#member-two-fields');
+  const thirdFields = document.querySelector('#member-three-fields');
+  secondFields.hidden = count < 2;
+  secondFields.disabled = count < 2;
+  thirdFields.hidden = count < 3;
+  thirdFields.disabled = count < 3;
+  document.querySelector('#leader-legend').textContent = count === 1 ? 'Vos informations' : 'Chef de groupe';
 });
 
 async function initialize() {

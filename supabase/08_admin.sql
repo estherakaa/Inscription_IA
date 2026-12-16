@@ -44,7 +44,6 @@ begin
     v_noms := array_append(v_noms, public.normaliser_nom(v_nom));
     v_emails := array_append(v_emails, v_email);
   end loop;
-  if p_sujet_id is not null and v_count <> 3 then raise exception 'GROUPE_INCOMPLET'; end if;
   if p_sujet_id is not null and not exists (
     select 1 from public.sujets where id = p_sujet_id and etat = 'disponible'
   ) then raise exception 'SUJET_INDISPONIBLE'; end if;

@@ -25,9 +25,9 @@ test('CSV escapes special characters and protects spreadsheet formulas', () => {
   assert.equal(csv, '\uFEFF"\'=SUM(A1)";"\' +cmd";"\'\t@cmd";"\'+243123456789";"nom ""complet""";"ligne\nsuivante"\r\n');
 });
 
-test('exports all members in group and rank order, including incomplete groups', () => {
+test('exports all members in group and rank order, labeling solo registrations as students', () => {
   const groups = [
-    { numero: 12, membres: [{ rang: 1, nom_complet: 'Chef Douze', email: 'douze@example.invalid', telephone: '+243123456789', role: 'chef' }], reservation: null, statut_label: 'Incomplet' },
+    { numero: 12, membres: [{ rang: 1, nom_complet: 'Étudiant Douze', email: 'douze@example.invalid', telephone: '+243123456789', role: 'chef' }], reservation: null, statut_label: 'Sans sujet' },
     { numero: 2, membres: [{ rang: 2, nom_complet: 'Membre Deux', email: 'membre@example.invalid', telephone: null, role: 'membre' }, { rang: 1, nom_complet: 'Chef Deux', email: 'chef@example.invalid', telephone: '123456789', role: 'chef' }], reservation: { sujet_titre: 'Sujet', confirmed_at: null }, statut_label: 'Incomplet' },
   ];
   const groupLines = groupsCsv(groups).trimEnd().split('\r\n');
@@ -35,9 +35,10 @@ test('exports all members in group and rank order, including incomplete groups',
   assert.equal(groupLines.length, 3);
   assert.equal(studentLines.length, 4);
   assert.match(groupLines[1], /^"Groupe 002";"Chef Deux"/);
-  assert.match(groupLines[2], /^"Groupe 012";"Chef Douze"/);
+  assert.match(groupLines[2], /^"Étudiant 012";"Étudiant Douze"/);
   assert.match(studentLines[1], /^"Groupe 002";"1";"Chef Deux"/);
   assert.match(studentLines[2], /^"Groupe 002";"2";"Membre Deux"/);
+  assert.match(studentLines[3], /^"Étudiant 012";"1";"Étudiant Douze"/);
 });
 
 test('creates an Excel workbook with normalized names and preserved accents', () => {

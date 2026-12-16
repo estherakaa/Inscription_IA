@@ -37,7 +37,7 @@ const errors = {
   ETUDIANT_INTROUVABLE: "Cet étudiant n'existe plus.",
   GROUPE_CIBLE_INVALIDE: 'Choisissez un autre groupe.',
   GROUPE_COMPLET: 'Ce groupe est complet.',
-  GROUPE_INCOMPLET: 'Le groupe doit avoir trois membres pour recevoir un sujet.',
+  GROUPE_INCOMPLET: 'L’inscription doit contenir entre un et trois étudiants pour recevoir un sujet.',
   GROUPE_INTROUVABLE: "Ce groupe n'existe plus.",
   NOMS_IDENTIQUES: 'Les noms complets et les emails doivent être différents.',
   NOMS_INVALIDES: 'Vérifiez les noms complets : ils doivent contenir entre 3 et 100 caractères.',
@@ -233,7 +233,7 @@ async function fetchAll(table, columns, configure = (query) => query) {
 }
 
 function groupStatus(group) {
-  if (group.membres.length < 3) return ['incomplet', 'Incomplet'];
+  if (group.membres.length === 0) return ['incomplet', 'Incomplet'];
   if (group.reservation?.statut === 'confirme') return ['confirme', 'Confirmé'];
   if (group.reservation?.statut === 'temporaire') return ['temporaire', 'Temporaire'];
   return ['sans_sujet', 'Sans sujet'];
@@ -352,7 +352,7 @@ function subjectOptions() {
 }
 
 function groupName(group) {
-  return `Groupe ${formatGroupNumber(group.numero)}`;
+  return `${group.membres.length === 1 ? 'Étudiant' : 'Groupe'} ${formatGroupNumber(group.numero)}`;
 }
 
 function makeDetails(title) {
@@ -373,7 +373,7 @@ function subform(title) {
 
 function renderMember(group, member) {
   const section = element('section', undefined, 'member-edit');
-  const role = member.role === 'chef' ? 'Chef de groupe' : `Membre ${member.rang}`;
+  const role = group.membres.length === 1 ? 'Étudiant' : member.role === 'chef' ? 'Chef de groupe' : `Membre ${member.rang}`;
   section.append(element('h3', role));
   const form = element('form', undefined, 'admin-form');
   addField(form, 'Nom complet', 'name', member.nom_complet, { required: true, minLength: 3, maxLength: 100 });
@@ -446,12 +446,13 @@ function formatDate(value) {
   return new Date(value).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
 }
 
-function renderMemberCard(member) {
+function renderMemberCard(member, group) {
   const item = element('li', undefined, 'member-card');
   const header = element('div', undefined, 'member-card-header');
+  const role = group.membres.length === 1 ? 'Étudiant' : member.role === 'chef' ? 'Chef' : `Membre ${member.rang}`;
   header.append(
     element('strong', member.nom_complet),
-    element('span', member.role === 'chef' ? 'Chef' : `Membre ${member.rang}`, member.role === 'chef' ? 'role-badge is-leader' : 'role-badge'),
+    element('span', role, member.role === 'chef' && group.membres.length > 1 ? 'role-badge is-leader' : 'role-badge'),
   );
   item.append(header, element('p', member.email, 'member-detail'));
   if (member.role === 'chef' && member.telephone) item.append(element('p', `Tél. ${member.telephone}`, 'member-detail'));
@@ -477,7 +478,7 @@ function renderGroup(group) {
   const body = element('div', undefined, 'group-card-body');
   body.append(element('p', `Enregistré le ${formatDate(group.created_at)}`, 'admin-meta'));
   const members = element('ul', undefined, 'member-cards');
-  if (group.membres.length) members.append(...group.membres.map(renderMemberCard));
+  if (group.membres.length) members.append(...group.membres.map((member) => renderMemberCard(member, group)));
   else members.append(element('li', 'Aucun membre', 'admin-hint'));
   body.append(members);
 
@@ -520,8 +521,8 @@ function renderEditor(group) {
   const subjectSection = element('section', undefined, 'editor-section');
   subjectSection.append(element('h3', 'Sujet'));
   subjectSection.append(element('p', group.reservation?.sujet_titre || 'Aucun sujet attribué.', group.reservation ? 'editor-current' : 'admin-hint'));
-  if (group.membres.length < 3) {
-    subjectSection.append(element('p', 'Le groupe doit avoir trois membres pour recevoir un sujet.', 'admin-hint'));
+  if (group.membres.length === 0) {
+    subjectSection.append(element('p', 'Ajoutez au moins un étudiant pour attribuer un sujet.', 'admin-hint'));
   } else if (availableSubjects().length) {
     const { details, form } = subform(group.reservation ? 'Changer le sujet' : 'Attribuer un sujet');
     addSelect(form, 'Sujet disponible', 'subject', subjectOptions(), 'Choisir un sujet');
@@ -545,9 +546,10 @@ function renderEditor(group) {
   }
 
   const membersSection = element('section', undefined, 'editor-section');
-  membersSection.append(element('h3', 'Membres'));
+  membersSection.append(element('h3', group.membres.length === 1 ? 'Étudiant' : 'Membres'));
   for (const member of group.membres) {
-    const { details, body } = makeDetails(`${member.nom_complet} · ${member.role === 'chef' ? 'Chef' : `Membre ${member.rang}`}`);
+    const role = group.membres.length === 1 ? 'Étudiant' : member.role === 'chef' ? 'Chef' : `Membre ${member.rang}`;
+    const { details, body } = makeDetails(`${member.nom_complet} · ${role}`);
     body.append(renderMember(group, member));
     membersSection.append(details);
   }
@@ -634,7 +636,7 @@ function renderDashboard() {
   const memberCount = data.groups.reduce((total, group) => total + group.membres.length, 0);
   const subjectCount = availableSubjects().length;
   const plural = (number) => number > 1 ? 's' : '';
-  $('#admin-counts').textContent = `${data.groups.length} groupe${plural(data.groups.length)} · ${memberCount} étudiant${plural(memberCount)} · ${subjectCount} sujet${plural(subjectCount)} disponible${plural(subjectCount)}`;
+  $('#admin-counts').textContent = `${data.groups.length} inscription${plural(data.groups.length)} · ${memberCount} étudiant${plural(memberCount)} · ${subjectCount} sujet${plural(subjectCount)} disponible${plural(subjectCount)}`;
   const select = $('#new-group-subject');
   const selected = select.value;
   select.replaceChildren(new Option('Aucun sujet', ''));
@@ -812,7 +814,7 @@ $('#create-group-form').addEventListener('submit', (event) => {
     return;
   }
   const subject = values.get('subject') || null;
-  if (subject && members.length !== 3) {
+  if (subject && members.length === 0) {
     showMessage(errors.GROUPE_INCOMPLET);
     return;
   }

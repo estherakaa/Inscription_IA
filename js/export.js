@@ -156,16 +156,20 @@ function sortedGroups(groups) {
   return [...groups].sort((a, b) => a.numero - b.numero);
 }
 
+function groupLabel(group) {
+  return `${group.membres.length === 1 ? 'Étudiant' : 'Groupe'} ${formatGroupNumber(group.numero)}`;
+}
+
 function groupsRows(groups) {
   const rows = [[
-    'Groupe', 'Chef de groupe', 'Email du chef', 'Téléphone du chef',
+    'Groupe / étudiant', 'Chef de groupe', 'Email du chef', 'Téléphone du chef',
     'Deuxième membre', 'Email du deuxième membre', 'Troisième membre',
     'Email du troisième membre', 'Sujet attribué', 'Date de confirmation', 'Statut',
   ]];
   for (const group of sortedGroups(groups)) {
     const [leader, second, third] = [1, 2, 3].map((rank) => group.membres.find((member) => member.rang === rank));
     rows.push([
-      `Groupe ${formatGroupNumber(group.numero)}`,
+      groupLabel(group),
       leader?.nom_complet, leader?.email, leader?.telephone,
       second?.nom_complet, second?.email, third?.nom_complet, third?.email,
       group.reservation?.sujet_titre, formatDate(group.reservation?.confirmed_at), group.statut_label,
@@ -183,11 +187,11 @@ export function groupsXlsx(groups) {
 }
 
 function studentsRows(groups) {
-  const rows = [['Groupe', 'Rang', 'Nom complet', 'Email', 'Téléphone', 'Rôle', 'Sujet attribué', 'Statut']];
+  const rows = [['Groupe / étudiant', 'Rang', 'Nom complet', 'Email', 'Téléphone', 'Rôle', 'Sujet attribué', 'Statut']];
   for (const group of sortedGroups(groups)) {
     for (const member of [...group.membres].sort((a, b) => a.rang - b.rang)) {
       rows.push([
-        `Groupe ${formatGroupNumber(group.numero)}`, member.rang, member.nom_complet,
+        groupLabel(group), member.rang, member.nom_complet,
         member.email, member.telephone, member.role === 'chef' ? 'Chef' : 'Membre',
         group.reservation?.sujet_titre, group.statut_label,
       ]);

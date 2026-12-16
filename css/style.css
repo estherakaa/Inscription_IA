@@ -132,7 +132,14 @@ h1 {
   font-weight: 550;
 }
 
-.field input {
+.field-help {
+  margin: -4px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.field input,
+.field select {
   width: 100%;
   min-height: 46px;
   padding: 10px 12px;
@@ -143,7 +150,8 @@ h1 {
   font-size: 16px;
 }
 
-.field input:focus {
+.field input:focus,
+.field select:focus {
   border-color: var(--accent);
 }
 

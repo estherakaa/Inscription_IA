@@ -10,7 +10,8 @@ Application de réservation destinée à des groupes d’étudiants, avec Supaba
    `supabase/01_schema.sql`, `supabase/02_fonctions.sql`, `supabase/03_securite.sql`,
    `supabase/04_cron.sql`, `supabase/05_seed.sql`, `supabase/06_confirmation.sql`,
    `supabase/07_synthese.sql`, `supabase/08_admin.sql`, `supabase/09_roles_admin.sql`,
-   `supabase/10_activation_admin.sql`, `supabase/11_invitation_admin.sql`, `supabase/12_activation_lien.sql`, puis `supabase/13_numero_groupe_libre.sql`.
+   `supabase/10_activation_admin.sql`, `supabase/11_invitation_admin.sql`, `supabase/12_activation_lien.sql`, `supabase/13_numero_groupe_libre.sql` et `supabase/14_taille_groupes.sql`.
+   Si le projet Supabase est déjà installé, exécutez uniquement `supabase/14_taille_groupes.sql` pour appliquer cette évolution ; ne réexécutez pas le schéma ni les scripts d'initialisation.
 4. Activez Realtime pour les tables nécessaires depuis **Database → Publications**. La publication doit inclure `sujets`, `groupes`, `etudiants`, `reservations` et `demandes_changement`.
 5. Désactivez les inscriptions publiques dans **Authentication → Settings**.
 6. Dans **Authentication → Users**, créez et confirmez les deux comptes sans mot de passe : `prof.mamba@groupes-ia.invalid` (Prof Mamba) et `phriphrii@groupes-ia.invalid` (Phriphrii). Aucun email personnel n'est requis. Après vérification des identifiants des comptes, attribuez leurs rôles :
@@ -28,7 +29,7 @@ Application de réservation destinée à des groupes d’étudiants, avec Supaba
 
 ## Sessions étudiantes
 
-Pendant l'inscription, la session du groupe est conservée dans `localStorage` sur l'appareil d'origine. Elle est supprimée du navigateur une fois la synthèse confirmée affichée. Le chef doit capturer l'écran ou télécharger la synthèse avant de quitter ; elle contient le numéro du groupe, le sujet et les noms numérotés des membres. Le numéro est attribué à la création du groupe et affiché sur au moins trois chiffres (001, 002, etc.). Il n'y a pas de consultation ultérieure ni de récupération inter-appareils. En cas de problème, l'étudiant contacte le professeur. Les noms complets normalisés et les emails restent uniques en base ; les éléments d'un nom peuvent être partagés par plusieurs étudiants. Le téléphone du chef est obligatoire ; plusieurs chefs peuvent utiliser le même numéro.
+Pendant l'inscription, les étudiants choisissent s'ils s'inscrivent seuls, à deux ou à trois, puis renseignent uniquement les participants concernés. La session du groupe est conservée dans `localStorage` sur l'appareil d'origine. Elle est supprimée du navigateur une fois la synthèse confirmée affichée. La synthèse contient le numéro, le sujet et les noms des participants ; une inscription individuelle est libellée « Étudiant » plutôt que « Groupe ». Le numéro est attribué à la création et affiché sur au moins trois chiffres (001, 002, etc.). Il n'y a pas de consultation ultérieure ni de récupération inter-appareils. En cas de problème, l'étudiant contacte le professeur. Les noms complets normalisés et les emails restent uniques en base ; les éléments d'un nom peuvent être partagés par plusieurs étudiants. Le téléphone de l'étudiant seul ou du chef est obligatoire ; plusieurs chefs peuvent utiliser le même numéro.
 
 L’identifiant interne du groupe reste utilisé avec le jeton pour authentifier la session, mais aucun code d’inscription n’est affiché à l’étudiant. Le professeur recherche le groupe par ses membres ; la dissolution d’un groupe libère son sujet.
 
@@ -85,3 +86,4 @@ Pour préparer ce dossier localement, exécutez `npm run build` depuis la racine
 - `supabase/11_invitation_admin.sql` : activation des comptes sans mot de passe initial.
 - `supabase/12_activation_lien.sql` : activation par lien même si Auth a généré un mot de passe interne.
 - `supabase/13_numero_groupe_libre.sql` : le numéro d'un groupe dissous est réattribué au plus petit numéro libre.
+- `supabase/14_taille_groupes.sql` : autorise les inscriptions et réservations individuelles ou en équipes de deux ou trois, sans modifier les données existantes.

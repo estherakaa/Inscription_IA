@@ -13,7 +13,7 @@ begin
   perform public.expirer_reservations();
   v_groupe := public.groupe_authentifie(p_code, p_jeton);
 
-  if (select count(*) from public.etudiants where groupe_id = v_groupe) <> 3 then
+  if (select count(*) from public.etudiants where groupe_id = v_groupe) not between 1 and 3 then
     raise exception 'GROUPE_INCOMPLET';
   end if;
 
