@@ -490,3 +490,23 @@ h1 {
     transition-duration: 0.01ms !important;
   }
 }
+
+.search-button {
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+#search-results .field-help {
+  display: block;
+  margin: 0;
+}
+
+.dialog-error {
+  margin: 0 0 12px;
+  color: var(--error);
+  font-size: 0.875rem;
+}
+
+.subject-dialog .field {
+  margin-bottom: 12px;
+}

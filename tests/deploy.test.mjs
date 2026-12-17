@@ -14,6 +14,7 @@ test('deployment contains only site files and replaces a stale output from a cac
 
   execFileSync(process.execPath, [script], { cwd: directory });
   assert.deepEqual(readdirSync(output).sort(), [
+    'confirmation.html',
     'css',
     'gestion-8a4a1079d2c5b73909a8ce2fe87772f4.html',
     'index.html',
@@ -28,9 +29,10 @@ test('deployment contains only site files and replaces a stale output from a cac
     });
   assert.deepEqual(files(output).sort(), [
     'index.html',
+    'confirmation.html',
     'gestion-8a4a1079d2c5b73909a8ce2fe87772f4.html',
     ...['admin.css', 'style.css'].map((name) => join('css', name)),
-    ...['admin.js', 'config.js', 'etudiant.js', 'export.js', 'password.js', 'supabase.js'].map((name) => join('js', name)),
+    ...['admin.js', 'config.js', 'confirmation.js', 'etudiant.js', 'export.js', 'password.js', 'supabase.js'].map((name) => join('js', name)),
     join('js', 'vendor', 'supabase.js'),
     ...['auth-js', 'functions-js', 'iceberg-js', 'phoenix', 'postgrest-js', 'realtime-js', 'storage-js', 'supabase-js', 'tslib']
       .map((name) => join('js', 'vendor', 'licenses', `${name}.txt`)),
@@ -46,6 +48,7 @@ test('deployment contains only site files and replaces a stale output from a cac
   assert.equal(retry.status, 0, retry.stderr?.toString());
   assert.equal(readdirSync(output).includes('existing.txt'), false);
   assert.deepEqual(readdirSync(output).sort(), [
+    'confirmation.html',
     'css',
     'gestion-8a4a1079d2c5b73909a8ce2fe87772f4.html',
     'index.html',

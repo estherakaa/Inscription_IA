@@ -9,6 +9,7 @@ rmSync(output, { recursive: true, force: true });
 mkdirSync(output);
 for (const name of [
   'index.html',
+  'confirmation.html',
   'gestion-8a4a1079d2c5b73909a8ce2fe87772f4.html',
   'css',
   'js',

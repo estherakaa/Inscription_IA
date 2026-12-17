@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f8fa">
+    <title>Confirmation des TP d’IA</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <script defer src="./js/vendor/supabase.js"></script>
+    <script type="module" src="./js/confirmation.js"></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="page-header">
+        <h1>Confirmation des TP d’IA</h1>
+      </header>
+
+      <div id="message" class="message" role="status" aria-live="polite" hidden>
+        <p id="message-text"></p>
+      </div>
+
+      <section id="screen-search" class="panel" aria-labelledby="search-title">
+        <div class="section-heading">
+          <h2 id="search-title">Retrouvez votre groupe</h2>
+          <p>Saisissez le nom d’un membre ou du chef pour voir le numéro et le sujet.</p>
+        </div>
+        <form id="search-form" role="search">
+          <div class="field">
+            <label for="search-input">Nom d’un membre</label>
+            <input id="search-input" name="search" type="search" autocomplete="off" minlength="2" maxlength="100" required>
+          </div>
+          <button class="button button-primary search-button" type="submit">Rechercher</button>
+        </form>
+        <div id="search-results" class="subject-list" aria-live="polite"></div>
+        <p id="search-empty" class="empty-state" hidden>Aucune inscription trouvée. Vérifiez l’orthographe du nom.</p>
+      </section>
+
+      <section id="screen-result" class="panel" aria-labelledby="result-title" hidden>
+        <button id="back-button" class="text-button" type="button">← Nouvelle recherche</button>
+        <div class="section-heading">
+          <h2 id="result-title">Inscription</h2>
+        </div>
+        <div id="result-summary"></div>
+
+        <div id="result-confirmed" hidden>
+          <p class="privacy-note">Capturez cet écran ou téléchargez la synthèse avant de quitter cette page.</p>
+          <button id="download-summary-button" class="button button-primary" type="button">Télécharger la synthèse (.txt)</button>
+        </div>
+
+        <div id="result-pending" hidden>
+          <p class="reservation-pending" role="status"><strong>Sujet non confirmé.</strong> <span id="pending-owner">Votre groupe</span> n’a pas encore confirmé de sujet. Choisissez-en un parmi les sujets disponibles.</p>
+          <div id="subjects-list" class="subject-list" aria-live="polite"></div>
+          <p id="subjects-empty" class="empty-state" hidden>Aucun sujet disponible pour le moment.</p>
+        </div>
+      </section>
+    </main>
+    <dialog id="subject-dialog" class="subject-dialog" aria-labelledby="subject-dialog-title" aria-describedby="subject-dialog-warning">
+      <h2 id="subject-dialog-title">Confirmer votre sujet ?</h2>
+      <p class="subject-dialog-label">Sujet choisi</p>
+      <p id="subject-dialog-subject" class="subject-dialog-subject"></p>
+      <p id="subject-dialog-warning" class="subject-dialog-warning">Ce sujet n’est pas encore réservé. Confirmez pour l’attribuer à <span id="subject-owner">votre groupe</span>.</p>
+      <div class="field">
+        <label for="confirm-email">Votre adresse email (celle de l’inscription)</label>
+        <input id="confirm-email" type="email" autocomplete="email" required>
+      </div>
+      <p id="dialog-error" class="dialog-error" role="alert" hidden></p>
+      <div class="subject-dialog-actions">
+        <button id="confirm-subject-button" class="button button-primary" type="button" autofocus>Confirmer la réservation</button>
+        <button id="cancel-subject-button" class="button button-secondary" type="button">Changer de sujet</button>
+      </div>
+    </dialog>
+  </body>
+</html>
